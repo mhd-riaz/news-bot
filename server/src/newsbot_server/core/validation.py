@@ -17,7 +17,7 @@ MAX_DOMAIN_LENGTH = 64
 # Go: recommendation.windows. Yesterday is computed per request by the ranker, not
 # the persisted reader edition that C9 requires.
 WINDOWS = frozenset({"", "fresh", "yesterday", "archive"})
-METHODS = frozenset({"", "tfidf", "svd", "neural"})
+METHODS = frozenset({"", "tfidf", "svd", "neural", "collab", "popular"})
 
 _HEX = re.compile(r"[0-9A-Fa-f]{32}")
 _DOMAIN_TAG = re.compile(r"[a-z0-9-]+")

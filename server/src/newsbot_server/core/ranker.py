@@ -262,6 +262,7 @@ class Hit:
     topic: str
     date_verified: bool
     fresh: bool
+    why: str = ""
 
     @classmethod
     def decode(cls, value: Any) -> Hit:
@@ -276,6 +277,7 @@ class Hit:
             topic=_go_str(raw.get("topic")),
             date_verified=_go_bool(raw.get("date_verified")),
             fresh=_go_bool(raw.get("fresh")),
+            why=_go_str(raw.get("why")),
         )
 
 
@@ -370,6 +372,13 @@ class RankerClient:
             raise RankerUnavailable("incomplete metadata")
         return metadata
 
+    def document(self, path: str, timeout: float | None = None) -> dict[str, Any]:
+        """A read-only analysis document (insights or thread map); it must be a JSON object."""
+        value = self._call(path, None, timeout)
+        if not isinstance(value, dict) or not isinstance(value.get("snapshot_id"), str):
+            raise RankerUnavailable("invalid analysis document")
+        return value
+
     def rank(self, request: RecommendRequest) -> RankedPage:
         try:
             return RankedPage.decode(self._call("/v1/recommend", request.ranker_payload()))
@@ -404,6 +413,12 @@ class RecommendationService:
     def metadata(self, timeout: float | None = None) -> dict[str, Any]:
         return self.ranker.metadata(timeout)
 
+    def insights(self) -> dict[str, Any]:
+        return self.ranker.document("/v1/insights")
+
+    def thread_map(self) -> dict[str, Any]:
+        return self.ranker.document("/v1/map")
+
     def recommend(self, request: RecommendRequest) -> Recommendation:
         request.validate()
         page = self.ranker.rank(request)
@@ -411,7 +426,10 @@ class RecommendationService:
             raise RankerUnavailable("invalid ranking response")
         seen: set[str] = set()
         for hit in page.items:
-            if not valid_id(hit.id) or hit.id in seen or jsonutil.utf8_len(hit.text) > MAX_TEXT_BYTES:
+            if (
+                not valid_id(hit.id) or hit.id in seen or jsonutil.utf8_len(hit.text) > MAX_TEXT_BYTES
+                or jsonutil.utf8_len(hit.why) > MAX_TEXT_BYTES
+            ):
                 raise RankerUnavailable("invalid ranking item")
             seen.add(hit.id)
         ids = [hit.id for hit in page.items]

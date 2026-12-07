@@ -197,3 +197,25 @@ def test_every_response_carries_request_id_and_security_headers():
     assert len(response.headers["X-Request-Id"]) == 26
     assert response.headers["X-Content-Type-Options"] == "nosniff" and response.headers["Referrer-Policy"] == "no-referrer"
     assert "default-src 'none'" in response.headers["Content-Security-Policy"] and response.headers["X-Frame-Options"] == "DENY"
+
+
+def test_recommendation_explanations_pass_through(same_origin):
+    ranker = FakeRanker(body={"snapshot_id": "test", "method": "popular", "items": [
+        {"id": ONE_ID, "score": 1.2, "reason": "Widely covered", "why": "3 outlets ran this story or a close match within 2 days"},
+    ]})
+    response = client_for(ranker).post("/api/v1/recommendations", json={"limit": 1, "method": "popular"}, headers=same_origin)
+    assert response.status_code == 200
+    assert response.get_json()["items"][0]["why"] == "3 outlets ran this story or a close match within 2 days"
+    assert ranker.requests[-1][3] == {"limit": 1, "method": "popular"}
+
+
+def test_analysis_documents_are_proxied_and_checked():
+    document = {"snapshot_id": "test", "k": {"chosen_k": 9}, "points": []}
+    for path in ("/api/v1/recommendations/insights", "/api/v1/recommendations/map"):
+        ranker = FakeRanker(body=document)
+        response = client_for(ranker).get(path)
+        assert response.status_code == 200 and response.get_json() == document
+        assert ranker.requests[-1][1].endswith(path.rsplit("/", 1)[1])
+        assert response.headers["Cache-Control"] == "no-store"
+    assert client_for(FakeRanker(body=["not", "an", "object"])).get("/api/v1/recommendations/insights").status_code == 503
+    assert client_for(FakeRanker(status=404)).get("/api/v1/recommendations/map").status_code == 404

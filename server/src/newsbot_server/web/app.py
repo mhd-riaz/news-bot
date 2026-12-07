@@ -320,6 +320,20 @@ def create_app(settings: WebSettings, services: Services | None = None) -> Flask
         except RankerError as error:
             return ranker_failure(error)
 
+    @app.get("/api/v1/recommendations/insights")
+    def recommendation_insights() -> Response:
+        try:
+            return json_response(200, services.recommendations.insights())
+        except RankerError as error:
+            return ranker_failure(error)
+
+    @app.get("/api/v1/recommendations/map")
+    def recommendation_map() -> Response:
+        try:
+            return json_response(200, services.recommendations.thread_map())
+        except RankerError as error:
+            return ranker_failure(error)
+
     @app.post("/api/v1/recommendations")
     def recommendations() -> Response:
         try:
@@ -342,7 +356,7 @@ def create_app(settings: WebSettings, services: Services | None = None) -> Flask
                     **article_response(doc),
                     "score": hit.score, "reason": hit.reason, "text": hit.text, "text_kind": hit.text_kind,
                     "input_kind": hit.input_kind, "group": hit.topic, "date_kind": date_kind(doc),
-                    "date_verified": hit.date_verified, "fresh": hit.fresh,
+                    "date_verified": hit.date_verified, "fresh": hit.fresh, "why": hit.why,
                 }
                 for hit, doc in result.items
             ],
