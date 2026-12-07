@@ -9,6 +9,7 @@ import {
 	SAVED_LIMIT,
 	TEXT_KINDS,
 	type TextKind,
+	TOPIC_NAMES,
 	UUID,
 } from "./constants";
 import type {
@@ -197,6 +198,17 @@ export function normaliseArticle(value: unknown): Article | null {
 		date_verified:
 			typeof value.date_verified === "boolean" ? value.date_verified : null,
 		fresh: value.fresh === true,
+		why: typeof value.why === "string" ? value.why.slice(0, 400) : "",
+		category:
+			typeof value.topic === "string" && Object.hasOwn(TOPIC_NAMES, value.topic)
+				? value.topic
+				: "",
+		confidence:
+			typeof value.confidence === "number" &&
+			value.confidence >= 0 &&
+			value.confidence <= 1
+				? value.confidence
+				: null,
 	};
 }
 

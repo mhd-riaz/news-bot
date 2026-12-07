@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { INPUT_KINDS, METHODS, NOTE_LIMIT } from "../reader/constants";
+import {
+	INPUT_KINDS,
+	METHODS,
+	NOTE_LIMIT,
+	TOPIC_NAMES,
+} from "../reader/constants";
 import { splitStoryText, storyDateLabel } from "../reader/format";
 import { articleDate } from "../reader/normalise";
 import {
@@ -412,6 +417,16 @@ export function StoryDialog() {
 							{article?.reason ||
 								"Selected using article content and the interests you explicitly choose, not a historical user profile."}
 						</p>
+						{article?.why ? <p id="story-why">{article.why}</p> : null}
+						{article?.category ? (
+							<p id="story-topic" className="fine-print">
+								{`Topic from the supervised classifier: ${TOPIC_NAMES[article.category]}${
+									article.confidence === null
+										? ""
+										: ` (${Math.round(article.confidence * 100)}% confidence)`
+								}. Threads, by contrast, are unsupervised K-Means groups.`}
+							</p>
+						) : null}
 						<p id="story-score" className="fine-print">
 							{article && article.score !== null
 								? `${lens} match score: ${article.score.toFixed(3)}. Scores are lens-specific, not confidence ratings or a measure of reporting quality.`

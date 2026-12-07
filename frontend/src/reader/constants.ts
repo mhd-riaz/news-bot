@@ -1,7 +1,7 @@
 export const UUID =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type Method = "neural" | "tfidf" | "svd";
+export type Method = "neural" | "tfidf" | "svd" | "collab" | "popular";
 
 export const METHODS: Record<Method, { name: string; note: string }> = {
 	neural: {
@@ -16,10 +16,41 @@ export const METHODS: Record<Method, { name: string; note: string }> = {
 		name: "SVD",
 		note: "SVD · similarities in a reduced content space. Another view of the same archive.",
 	},
+	collab: {
+		name: "Collaborative",
+		note: "Collaborative · stories that simulated readers liked together. The readers are synthetic, built for this demo.",
+	},
+	popular: {
+		name: "Popular",
+		note: "Popular · stories that the most outlets covered, newest first in news views. Not personalised.",
+	},
 };
 
 // The lens menu keeps the Go reader's order.
-export const METHOD_OPTIONS: Method[] = ["tfidf", "neural", "svd"];
+export const METHOD_OPTIONS: Method[] = [
+	"tfidf",
+	"neural",
+	"svd",
+	"collab",
+	"popular",
+];
+
+// The supervised classifier's 13 topics, as readers should see them.
+export const TOPIC_NAMES: Record<string, string> = {
+	business_economy: "Business",
+	conflict_war: "Conflict",
+	crime_justice: "Crime & justice",
+	disaster_accident: "Disasters",
+	education: "Education",
+	entertainment_arts: "Entertainment",
+	environment_climate: "Climate",
+	health: "Health",
+	politics: "Politics",
+	science_space: "Science",
+	society_lifestyle: "Lifestyle",
+	sport: "Sport",
+	technology: "Technology",
+};
 
 export function isMethod(value: unknown): value is Method {
 	return typeof value === "string" && Object.hasOwn(METHODS, value);

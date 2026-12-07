@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from "react";
+import { TOPIC_NAMES } from "../reader/constants";
 import { clip, hue, shortDateLabel } from "../reader/format";
 import type { Article } from "../reader/types";
 import { useReader } from "./context";
@@ -99,6 +100,18 @@ export function Tile({
 					<span className="tile-date">
 						{shortDateLabel(article, store.formats)}
 					</span>
+					{article.category ? (
+						<span
+							className="tile-topic"
+							title={
+								article.confidence === null
+									? "Topic from the supervised classifier"
+									: `Topic from the supervised classifier · ${Math.round(article.confidence * 100)}% confidence`
+							}
+						>
+							{TOPIC_NAMES[article.category]}
+						</span>
+					) : null}
 				</p>
 				<Heading className="tile-title">
 					<button
@@ -115,6 +128,12 @@ export function Tile({
 				</Heading>
 				{article.text_kind !== "Headline only" && article.text ? (
 					<p className="tile-summary">{clip(article.text, lead ? 420 : 240)}</p>
+				) : null}
+				{article.why ? (
+					<p className="tile-why">
+						<span className="tile-why-label">Why: </span>
+						{article.why}
+					</p>
 				) : null}
 			</div>
 			<button

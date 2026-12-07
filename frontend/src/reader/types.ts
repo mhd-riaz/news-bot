@@ -47,6 +47,10 @@ export interface Article {
 	group: string;
 	date_verified: boolean | null;
 	fresh: boolean;
+	why: string;
+	// The supervised classifier's topic and confidence, when the story has one.
+	category: string;
+	confidence: number | null;
 }
 
 export interface Selection {

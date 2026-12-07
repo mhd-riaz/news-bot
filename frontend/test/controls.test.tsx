@@ -218,6 +218,8 @@ describe("other controls", () => {
 			["tfidf", false],
 			["neural", true],
 			["svd", false],
+			["collab", true],
+			["popular", true],
 		]);
 		await user.selectOptions(lens, "svd");
 		await settled();

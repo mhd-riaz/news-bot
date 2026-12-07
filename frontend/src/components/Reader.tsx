@@ -12,6 +12,7 @@ import {
 } from "./context";
 import { ResetDialog, SavedDialog, TasteDialog } from "./Dialogs";
 import { FeedPanel } from "./Feed";
+import { Insights } from "./Insights";
 import { StoryDialog } from "./StoryDialog";
 
 interface ReaderProps {
@@ -93,6 +94,7 @@ function SiteNav() {
 					))}
 				</fieldset>
 				<div className="nav-actions">
+					<Insights />
 					<button
 						id="open-saved"
 						className="nav-button"
