@@ -186,6 +186,33 @@ then adds each story's details from MongoDB. See the [server guide](server.md).
 snapshot and a ranker restart. "Fresh" and "Yesterday" follow the clock, so an old
 snapshot can show an empty Fresh or Yesterday view.
 
+## Unsupervised analysis (model insights)
+
+`newsrec train` ends by running [`ml/src/newsrec/insights.py`](../../ml/src/newsrec/insights.py).
+To add the analysis to a snapshot that is already trained, without retraining, run
+`uv run newsrec insights --id <snapshot>` from `ml/`. It takes about 15 seconds for
+7,000 stories and writes these files into the snapshot:
+
+| File | What it holds |
+| --- | --- |
+| `topics.json`, `assignments.npy`, `clusters.joblib` | The threads. k is no longer fixed at 8: K-Means runs for k = 4 to 16 and keeps the k with the best **silhouette** score. When the silhouette is still rising at k = 16 (no peak), the **WCSS elbow** is used instead. Labels use each thread's most distinctive words |
+| `popularity.npy` | For each story, how many outlets ran it or a close match (SVD cosine ≥ 0.8) within 2 days |
+| `collab.npy` | Item factors for collaborative filtering, from 1,500 **simulated** readers |
+| `terms.json` | The TF-IDF words, so the ranker can name the words two stories share |
+| `insights.json` | The k sweep; K-Means against agglomerative (Ward and average linkage) and DBSCAN; cosine against Euclidean, Manhattan and Minkowski distance; popularity, content-based, item-item, matrix factorisation and hybrid recommenders on simulated readers; association rules from Apriori and FP-Growth |
+| `map.json` | 1,500 stories placed in 2-D by PCA and by t-SNE |
+
+The classifier's topic is copied into each snapshot row as `category`. It is used only
+to *evaluate* (ARI, NMI and same-topic neighbours), never to train.
+
+The ranker offers two more methods: `popular` (most outlets first, not personalised)
+and `collab` (stories simulated readers liked together; it falls back to TF-IDF for
+stories no simulated reader liked). Every result now has a `why` line, such as the
+liked story it is closest to and the words they share. `GET /v1/insights` and
+`GET /v1/map` serve the analysis; the web server passes them on as
+`/api/v1/recommendations/insights` and `/api/v1/recommendations/map`, and the reader
+shows them under **Model insights**. Snapshots built before this answer 404 there.
+
 ## Grade the results
 
 ```bash
