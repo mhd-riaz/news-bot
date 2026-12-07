@@ -117,7 +117,7 @@ def freeze(
     projection: dict[str, Any] = {
         name: 1 for name in (
             "_id", "source_id", "source_name", "url", "normalized_url", "canonical_url",
-            "title", "image_url", "content_hash", "language", "country",
+            "title", "image_url", "content_hash", "language", "country", "topic",
             "published_at", "collected_at", "scrape_status", "published_at_source", "date_verified",
         )
     }
@@ -206,6 +206,8 @@ def freeze(
             "language_confidence": language_confidence,
             "content_hash": article.content_hash,
             "normalized_url": document.get("normalized_url") or article.url,
+            # The classifier's topic, kept only to evaluate unsupervised results; never trained on.
+            "category": str(document.get("topic") or ""),
         })
     rng.shuffle(rows)
     # Recent articles come first, newest first; the shuffled older sample fills the rest.

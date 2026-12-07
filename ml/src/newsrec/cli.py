@@ -15,7 +15,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="newsrec")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("inspect")
-    for name in ("prepare", "baseline", "train", "benchmark", "measure", "score", "serve"):
+    for name in ("prepare", "baseline", "train", "insights", "benchmark", "measure", "score", "serve"):
         command = sub.add_parser(name)
         command.add_argument("--id", required=True)
         command.add_argument("--root", type=Path, default=data.ROOT)
@@ -54,6 +54,10 @@ def main(argv: list[str] | None = None) -> int:
         result = model.baseline(directory) if args.command == "baseline" else model.train(
             directory, epochs=args.epochs
         )
+    elif args.command == "insights":
+        from . import insights
+
+        result = insights.upgrade(directory)
     elif args.command in ("benchmark", "measure", "score"):
         from . import evaluate
 

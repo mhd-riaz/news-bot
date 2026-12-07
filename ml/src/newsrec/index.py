@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
@@ -16,7 +16,8 @@ from threadpoolctl import threadpool_limits
 
 from .data import digest, documents, read_json
 
-METHODS = ("tfidf", "svd", "neural")
+METHODS = ("tfidf", "svd", "neural")  # vector spaces; evaluate.py compares exactly these
+EXTRA_METHODS = ("collab", "popular")  # collab needs collab.npy; popular needs only story groups
 WINDOWS = ("", "fresh", "yesterday", "archive")
 FRESH_DAYS = 30  # C2: verified date and 0 <= age <= 30 days
 EDITION_TIMEZONE = ZoneInfo("Asia/Kolkata")  # C9 default
@@ -77,6 +78,33 @@ class Index:
         ]) & np.isfinite(self.published)
         self.domains = [frozenset(row.get("domains") or ()) for row in self.rows]
 
+        # Optional files from newsrec.insights; older snapshots simply lack them.
+        artifacts = self.training["artifacts"]
+        self.extras = {
+            name: read_json(directory / name) for name in ("insights.json", "map.json") if name in artifacts
+        }
+        self.terms = read_json(directory / "terms.json") if "terms.json" in artifacts else None
+        if self.terms is not None and len(self.terms) != self.matrices["tfidf"].shape[1]:
+            raise ValueError("terms.json does not match the TF-IDF vocabulary")
+        if "collab.npy" in artifacts:
+            collab = np.load(directory / "collab.npy", mmap_mode="r", allow_pickle=False)
+            if collab.shape[0] != n or not np.isfinite(collab).all():
+                raise ValueError("collaborative item factors are not aligned or contain invalid values")
+            self.matrices["collab"] = collab
+        self.methods = [*METHODS, *(["collab"] if "collab" in self.matrices else []), "popular"]
+        # Popularity: how many distinct outlets carried each story group.
+        outlets: dict[str, set[str]] = defaultdict(set)
+        for row, group in zip(self.rows, self.groups, strict=True):
+            outlets[group].add(row.get("publisher", ""))
+        self.coverage = np.array([len(outlets[group]) for group in self.groups], dtype=np.float32)
+        if "popularity.npy" in artifacts:
+            # Same-event coverage from newsrec.insights counts similar stories, not only copies.
+            events = np.load(directory / "popularity.npy", allow_pickle=False)
+            if events.shape != (n,) or (events < 1).any():
+                raise ValueError("popularity counts are not aligned with the articles")
+            self.coverage = events.astype(np.float32)
+        self.labels = {topic["id"]: topic["label"] for topic in self.topics}
+
     def windows(self, now: datetime) -> dict[str, np.ndarray]:
         age = now.timestamp() - self.published
         with np.errstate(invalid="ignore"):
@@ -93,7 +121,7 @@ class Index:
             "snapshot_id": self.manifest["snapshot_id"], "articles": len(self.rows),
             "publication_range": self.manifest["publication_range"],
             "collected_before": self.manifest["collected_before"],
-            "methods": list(METHODS), "topics": self.topics,
+            "methods": list(self.methods), "topics": self.topics,
             "profile_note": "Based on article content and your selections, not historical users.",
             "date_note": self.manifest["date_note"],
             "windows": {name: int(mask.sum()) for name, mask in windows.items()},
@@ -113,8 +141,8 @@ class Index:
             "seed_id": "", "liked": [], "disliked": [], "viewed": [],
             "topic": "", "method": "neural", "limit": 12, "window": "", "domains": [], **payload,
         }
-        if request["method"] not in METHODS:
-            raise ValueError("method must be tfidf, svd or neural")
+        if request["method"] not in self.methods:
+            raise ValueError(f"method must be one of: {', '.join(self.methods)}")
         if not isinstance(request["window"], str) or request["window"] not in WINDOWS:
             raise ValueError("window must be fresh, yesterday or archive")
         domains = request["domains"]
@@ -150,11 +178,19 @@ class Index:
         now = self.clock()
         windows = self.windows(now)
         window = request["window"]
-        matrix = self.matrices[request["method"]]
-        positives = [request["seed_id"]] if request["seed_id"] else request["liked"]
+        method = request["method"]
+        # Popularity is not a vector space: related reading and dislikes use TF-IDF there.
+        space = "tfidf" if method == "popular" else method
+        matrix = self.matrices[space]
+        if request["seed_id"]:
+            positives = [request["seed_id"]]
+        else:
+            positives = [] if method == "popular" else request["liked"]
         blocked_ids = set(request["viewed"] + request["disliked"] + request["liked"] + positives)
         blocked_groups = {self.groups[self.positions[value]] for value in blocked_ids if value in self.positions}
         reason = "Explore this archive"
+        kind = "explore"
+        positions: list[int] = []
         with threadpool_limits(limits=2):
             if positives:
                 positions = [self.positions[value] for value in positives]
@@ -162,25 +198,40 @@ class Index:
                     raise ValueError("these articles have no usable features; choose another interest")
                 positions = [position for position in positions if self.has_features[position]]
                 profile = np.asarray(matrix[positions].mean(axis=0)).reshape(1, -1)
+                if not np.linalg.norm(profile) and space == "collab":
+                    # No simulated reader liked these stories, so fall back to their words.
+                    space, matrix = "tfidf", self.matrices["tfidf"]
+                    profile = np.asarray(matrix[positions].mean(axis=0)).reshape(1, -1)
                 if not np.linalg.norm(profile):
                     raise ValueError("these articles have no usable features; choose another interest")
                 profile = normalize(profile)[0]
                 scores = np.asarray(matrix @ profile).ravel()
+                kind = "seed" if request["seed_id"] else "liked"
                 reason = "Related to this article" if request["seed_id"] else "Based on your selections"
+            elif method == "popular":
+                scores = np.log1p(self.coverage)
+                if window in ("fresh", "yesterday"):
+                    with np.errstate(invalid="ignore"):
+                        age_days = (now.timestamp() - self.published) / DAY_SECONDS
+                        scores = scores * np.nan_to_num(np.exp(-age_days / 7), nan=0.0).astype(np.float32)
+                kind = "popular"
+                reason = "Widely covered"
             elif window in ("fresh", "yesterday"):
                 # With no profile yet, a news window reads newest first.
                 with np.errstate(invalid="ignore"):
                     age_days = (now.timestamp() - self.published) / DAY_SECONDS
                     scores = np.nan_to_num(np.exp(-age_days / 7), nan=0.0).astype(np.float32)
+                kind = "recent"
                 reason = "Published yesterday" if window == "yesterday" else "Newest verified news"
             else:
+                kind = "central"
                 scores = np.zeros(len(self.rows), dtype=np.float32)
                 for topic in self.topics:
                     for rank, article_id in enumerate(topic["representatives"]):
                         scores[self.positions[article_id]] = 1.0 - rank / 20
             if request["disliked"]:
-                positions = [self.positions[value] for value in request["disliked"]]
-                negative = normalize(np.asarray(matrix[positions].mean(axis=0)).reshape(1, -1))[0]
+                negatives = [self.positions[value] for value in request["disliked"]]
+                negative = normalize(np.asarray(matrix[negatives].mean(axis=0)).reshape(1, -1))[0]
                 scores -= 0.2 * np.asarray(matrix @ negative).ravel()
         allowed = self.has_features.copy()
         if window:
@@ -195,6 +246,10 @@ class Index:
         for i, group in enumerate(self.groups):
             if group in blocked_groups:
                 allowed[i] = False
+        words = (
+            np.asarray(self.matrices["tfidf"][positions].mean(axis=0)).ravel()
+            if positions and self.terms is not None else None
+        )
         ranking = np.argsort(-scores, kind="stable")
         publishers: Counter[str] = Counter()
         chosen = []
@@ -211,7 +266,8 @@ class Index:
                     continue
                 chosen.append({
                     "id": row["id"], "score": round(float(scores[i]), 5),
-                    "reason": reason, "text": row["display_text"],
+                    "reason": reason, "why": self.explain(i, kind, space, positions, words),
+                    "text": row["display_text"],
                     "text_kind": row["display_kind"], "input_kind": row["text_kind"],
                     "topic": str(int(self.assignments[i])),
                     "published_at": row.get("published_at"),
@@ -230,3 +286,68 @@ class Index:
             "window": window,
             **({"edition_date": edition_day(now).isoformat()} if window == "yesterday" else {}),
         }
+
+    # explain
+    #
+    # Description: Say in one line why a story was chosen, for the reader's
+    # "Why this story?" panel: the liked story it is closest to, the words they
+    # share, its outlet count, or its place in a thread.
+    #
+    # Params:
+    # i - Row of the chosen story.
+    # kind - How the scores were made: seed, liked, popular, recent, central or explore.
+    # space - The vector space used for similarity (tfidf, svd, neural or collab).
+    # positions - Rows of the seed or liked stories behind the profile, if any.
+    # words - Mean TF-IDF weights of those stories, or None without terms.json.
+    def explain(self, i: int, kind: str, space: str, positions: list[int], words: np.ndarray | None) -> str:
+        """
+        Algorithm:
+        1. Name the story's thread, if it has one.
+        2. For a profile, find the closest liked story and the strongest shared words.
+        3. Otherwise describe the outlet count, recency or thread position.
+        """
+        label = self.labels.get(str(int(self.assignments[i])), "")
+        thread = f" · thread “{label}”" if label else ""
+        if kind in ("seed", "liked") and positions:
+            matrix = self.matrices[space]
+            if sparse.issparse(matrix):
+                closeness = np.asarray((matrix[positions] @ matrix[i].T).todense()).ravel()
+            else:
+                closeness = np.asarray(matrix[positions]) @ np.asarray(matrix[i])
+            closest = _clip(self.rows[positions[int(np.argmax(closeness))]]["title"])
+            shared = ""
+            if words is not None:
+                row = self.matrices["tfidf"][i]
+                overlap = row.data * words[row.indices]
+                top = [int(j) for j in np.argsort(-overlap)[:3] if overlap[j] > 0]
+                if top:
+                    shared = " · shared words: " + ", ".join(self.terms[row.indices[j]] for j in top)
+            if kind == "seed":
+                lead = "Similar to the story you opened"
+            elif space == "collab":
+                lead = f"Simulated readers who liked “{closest}” also liked this"
+            else:
+                lead = f"Close to “{closest}”, which you liked"
+
+            ### Returns the closest liked story, shared words and thread.
+            return lead + shared + thread
+        if kind == "popular":
+            outlets = int(self.coverage[i])
+
+            ### Returns how many outlets covered the story.
+            if outlets > 1:
+                return f"{outlets} outlets ran this story or a close match within 2 days{thread}"
+            return f"Only one outlet ran this story{thread}"
+        if kind == "recent":
+            ### Returns the recency rule used before any interests exist.
+            return f"Newest verified news; like a few stories to personalise{thread}"
+        if kind == "central":
+            ### Returns the thread-centre rule used for cold-start exploring.
+            return f"One of the most central stories of its thread{thread}"
+
+        ### Returns a plain explore note.
+        return f"Exploring the archive{thread}"
+
+
+def _clip(text: str, limit: int = 70) -> str:
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"

@@ -48,6 +48,34 @@ def create_app(index: Index | None = None, *, api_key: str | None = None) -> Fla
     def metadata():
         return {**index.metadata(), "default_method": DEFAULT_METHOD}
 
+    # extra
+    #
+    # Description: Serve one analysis file from newsrec.insights, or 404 for a
+    # snapshot built before the analysis existed.
+    #
+    # Params:
+    # name - insights.json or map.json.
+    def extra(name: str) -> dict:
+        """
+        Algorithm:
+        1. Look the file up among the loaded extras.
+        2. Answer 404 when it was not built; otherwise add the snapshot id.
+        """
+        value = index.extras.get(name)
+        if value is None:
+            abort(404, "this snapshot has no analysis; run newsrec insights")
+
+        ### Returns the analysis with the snapshot it belongs to.
+        return {"snapshot_id": index.manifest["snapshot_id"], **value}
+
+    @app.get("/v1/insights")
+    def insights():
+        return extra("insights.json")
+
+    @app.get("/v1/map")
+    def thread_map():
+        return extra("map.json")
+
     @app.post("/v1/recommend")
     def recommend():
         try:

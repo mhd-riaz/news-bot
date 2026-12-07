@@ -11,7 +11,7 @@ def test_api_advertises_and_uses_the_evaluated_default(index):
     client = create_app(index, api_key="").test_client()
     metadata = client.get("/v1/meta").json
     assert metadata["default_method"] == "tfidf"
-    assert set(metadata["methods"]) == {"tfidf", "svd", "neural"}
+    assert set(metadata["methods"]) == {"tfidf", "svd", "neural", "popular"}
     result = client.post("/v1/recommend", json={"limit": 1})
     assert result.status_code == 200 and result.json["method"] == "tfidf"
 

@@ -11,7 +11,6 @@ from pathlib import Path
 import joblib
 import numpy as np
 from scipy import sparse
-from sklearn.cluster import MiniBatchKMeans
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import StandardScaler, normalize
@@ -210,7 +209,7 @@ def baseline(directory: Path, *, dimensions: int = 256) -> dict:
 # train
 #
 # Description: Learn compact article vectors by reconstructing their input features.
-# Save models, eight-cluster topic summaries, and training evidence.
+# Save models, thread summaries, the unsupervised analysis, and training evidence.
 #
 # Params:
 # directory - Path containing baseline files; also receives trained models.
@@ -223,9 +222,9 @@ def train(directory: Path, *, epochs: int = 30) -> dict:
     3. Train to reconstruct clean inputs; restore the best validation weights.
     4. Encode all articles, subtract the training mean, and normalize vectors.
     5. Reject invalid or collapsed vectors; save models, center, and vectors.
-    6. Fit eight clusters on training vectors and assign every article.
-    7. Label clusters with top words and choose up to 12 representatives each.
-    8. Save clusters, assignments, topics, losses, versions, and integrity hashes.
+    6. Choose k by silhouette (WCSS elbow reported), fit the threads, label them.
+    7. Run the clustering, distance, recommender, rule and map analyses.
+    8. Save losses, versions, the chosen k, and integrity hashes of every file.
     """
     import tensorflow as tf
 
@@ -316,33 +315,10 @@ def train(directory: Path, *, epochs: int = 30) -> dict:
     np.save(directory / "latent_center.npy", center, allow_pickle=False)
     np.save(directory / "neural.npy", vectors, allow_pickle=False)
 
-    # Learn eight cluster centers from training articles; assign every article.
-    with threadpool_limits(limits=4):
-        clusters = MiniBatchKMeans(
-            n_clusters=8, random_state=SEED, n_init=5, batch_size=512
-        ).fit(vectors[train_mask])
-        assignments = clusters.predict(vectors)
-    joblib.dump(clusters, directory / "clusters.joblib")
+    # Choose k, fit the threads, and run the unsupervised comparisons on the new vectors.
+    from . import insights
 
-    # Name clusters using word weights and choose nearby example articles.
-    matrix = sparse.load_npz(directory / "tfidf.npz")
-    vocabulary = joblib.load(directory / "preprocessing.joblib")["tfidf"].get_feature_names_out()
-    topics = []
-    for cluster in range(8):
-        positions = np.flatnonzero(assignments == cluster)
-        if not len(positions):
-            continue
-        means = np.asarray(matrix[positions].mean(axis=0)).ravel()
-        terms = [str(vocabulary[i]) for i in np.argsort(-means) if " " not in vocabulary[i]][:3]
-        centroid = normalize(clusters.cluster_centers_[cluster:cluster + 1])[0]
-        representatives = positions[np.argsort(-(vectors[positions] @ centroid))[:12]]
-        topics.append({
-            "id": str(cluster), "label": " / ".join(terms),
-            "keywords": terms, "count": len(positions),
-            "representatives": [rows[int(i)]["id"] for i in representatives],
-        })
-    np.save(directory / "assignments.npy", assignments, allow_pickle=False)
-    write_json(directory / "topics.json", topics)
+    analysis, outputs = insights.build(directory)
 
     # Record training history, runtime versions, and source-file fingerprints.
     result = {
@@ -358,13 +334,14 @@ def train(directory: Path, *, epochs: int = 30) -> dict:
         "train_loss": history.history["loss"], "validation_loss": history.history["val_loss"],
         "training_seconds": round(time.perf_counter() - started, 2),
         "quality_note": "Reconstruction loss is not recommendation relevance.",
+        "clusters": analysis["k"]["chosen_k"], "elbow_k": analysis["k"]["elbow_k"],
     }
 
     # Fingerprint saved artifacts so the training run can be checked later.
     paths = [
         "documents.jsonl", "manifest.json", "groups.json", "tfidf.npz", "svd.npy", "neural.npy",
-        "preprocessing.joblib", "train.npy", "assignments.npy", "topics.json",
-        "latent_center.npy", "encoder.keras", "autoencoder.keras", "clusters.joblib",
+        "preprocessing.joblib", "train.npy", "latent_center.npy", "encoder.keras", "autoencoder.keras",
+        *outputs,
     ]
     result["artifacts"] = {name: digest(directory / name) for name in paths}
     write_json(directory / "training.json", result)

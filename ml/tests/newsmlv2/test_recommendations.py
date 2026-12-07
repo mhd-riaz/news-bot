@@ -733,6 +733,14 @@ def test_baseline_and_one_epoch_keras_round_trip(tmp_path, save_documents):
     assert trained["epochs"] == 1 and trained["parameters"] > 0
     index = Index(directory)
     assert index.recommend({"seed_id": rows[0]["id"]})["items"]
+    assert trained["clusters"] == len(data.read_json(directory / "topics.json"))
+    assert set(index.methods) == {"tfidf", "svd", "neural", "collab", "popular"}
+    for method in index.methods:
+        page = index.recommend({"method": method, "liked": [rows[1]["id"]], "limit": 3})
+        assert page["items"] and all(item["why"] for item in page["items"])
+    client = create_app(index, api_key="").test_client()
+    assert client.get("/v1/insights").json["k"]["chosen_k"] == trained["clusters"]
+    assert len(client.get("/v1/map").json["points"]) == len(rows)
     import joblib
     import tensorflow as tf
 
