@@ -298,6 +298,33 @@ def kept_counts(today: np.ndarray, rep: np.ndarray) -> dict:
             "stories_still_grouped": still, "today_groups": groups, "groups_kept_whole": whole}
 
 
+def lost_reasons(today: np.ndarray, rep: np.ndarray, stories: dict) -> dict:
+    """Why a rule did not keep a pair that today's rule groups: excluded story, more than 48 h, guard, or other."""
+    members: dict = {}
+    for story, group in enumerate(today.tolist()):
+        members.setdefault(group, []).append(story)
+    totals = Counter()
+    for story_ids in members.values():
+        if len(story_ids) < 2:
+            continue
+        ids = np.array(story_ids)
+        a, b = np.triu_indices(len(ids), k=1)
+        left, right = ids[a], ids[b]
+        apart = rep[left] != rep[right]
+        left, right = left[apart], right[apart]
+        excluded = ~(stories["eligible"][left] & stories["eligible"][right])
+        gap = np.abs(stories["times"][left] - stories["times"][right])
+        outside = ~excluded & (gap > WINDOW_US)
+        guard = ~excluded & ~outside & (stories["publisher"][left] == stories["publisher"][right]) & (gap > GUARD_US)
+        totals["excluded_story"] += int(excluded.sum())
+        totals["more_than_48_h_apart"] += int(outside.sum())
+        totals["blocked_by_guard"] += int(guard.sum())
+        totals["allowed_but_kept_apart"] += int((~excluded & ~outside & ~guard).sum())
+    reasons = {key: totals.get(key, 0) for key in ("excluded_story", "more_than_48_h_apart", "blocked_by_guard",
+                                                   "allowed_but_kept_apart")}
+    return {**reasons, "total": sum(reasons.values())}
+
+
 def linkage_properties(rep: np.ndarray, cut: float, matrix: sparse.csr_matrix, stories: dict, scan: dict,
                        *, tolerance: float = 1e-6) -> dict:
     """A saved average-linkage result must obey the rule's own properties; none needs the trial's code."""
@@ -464,6 +491,9 @@ def recalculate(root: Path, snapshot: Path, *, pinned: str | None = None, linkag
                  "groups_sha256": list_sha(lists[0])}
         entry["ratio_to_today"] = entry["grouped_stories"] / today["grouped_stories"]
         entry["kept_from_today"] = kept_counts(today_rep, rep)
+        entry["lost_from_today"] = lost_reasons(today_rep, rep, stories)
+        if entry["lost_from_today"]["total"] != entry["kept_from_today"]["today_pairs"] - entry["kept_from_today"]["pairs_kept_together"]:
+            raise AssertionError(f"{name}: the pairs lost from today's groups do not add up")
         entry.update({key: spread([run[key] for run in arm_runs]) for key in
                       ("seconds", "peak_memory_bytes", "peak_memory_before_bytes")})
         entry["seconds_with_pair_build_median"] = (entry["seconds"]["median"]
@@ -621,6 +651,13 @@ def public_rows(report: dict, result: dict, root: Path) -> list[str]:
         forbidden_ = entry["forbidden"]
         lines.append(f"| {name} | {forbidden_['groups_with_forbidden_pair']:,} | {forbidden_['forbidden_pairs']:,} | "
                      f"{cells[0]} | {cells[1]} | {cells[2]} |")
+    lines += ["| Rule | Groups of 2 | Groups of 3 | Groups of 4 | Groups of 5 | Groups of 6 to 10 | Groups of 11 to 30 | "
+              "Groups of 31 or more |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for name, entry in report["rules"].items():
+        if entry.get("status", "ok") != "ok":
+            continue
+        sizes = entry["size_table"]
+        lines.append(f"| {name} | " + " | ".join(f"{sizes[key]:,}" for key in ("2", "3", "4", "5", "6-10", "11-30", "31+")) + " |")
     lines += ["| Rule | Candidate pairs at the cut | Pieces | Stories in pieces | Largest piece |", "| --- | --- | --- | --- | --- |"]
     for name, entry in report["rules"].items():
         if name.startswith("linkage") and entry.get("details"):
@@ -646,7 +683,7 @@ def public_rows(report: dict, result: dict, root: Path) -> list[str]:
         f"{cuts['0.7']:,} at 0.7, {cuts['0.6']:,} at 0.6 and {cuts['0.5']:,} at 0.5.",
         f"- **Today's rule on the same stories:** {today['pairs_at_or_above_cut']:,} pairs at 0.90 or more. "
         f"{today['blocked_by_guard']:,} are blocked by the guard, {today['blocked_by_title_words']:,} by the title-word test, "
-        f"and {today['passing']:,} are merged by similarity.",
+        f"and {today['passing']:,} pass both tests, so the rule joins them.",
     ]
     chosen = report["selected"]
     ineligible = [f"{name} (largest group {entry['largest_group']:,})" for name, entry in report["rules"].items()
@@ -676,6 +713,12 @@ def public_rows(report: dict, result: dict, root: Path) -> list[str]:
         lines.append(f"- **Independent average-linkage check:** it checked {checked['linkage-0.7']:,} neighbouring group pairs at cut 0.7, "
                      f"{checked['linkage-0.6']:,} at 0.6 and {checked['linkage-0.5']:,} at 0.5. None could still merge, no group holds a "
                      "forbidden pair, and no group's mean distance is above 1 minus the cut.")
+    for name in ARMS:
+        if name.startswith("linkage") and arms[name].get("lost_from_today"):
+            lost = arms[name]["lost_from_today"]
+            lines.append(f"- **Today's grouped pairs not kept by {name}:** {lost['total']:,}: {lost['more_than_48_h_apart']:,} more "
+                         f"than 48 h apart, {lost['blocked_by_guard']:,} blocked by the guard, {lost['excluded_story']:,} with an "
+                         f"excluded story and {lost['allowed_but_kept_apart']:,} allowed but kept apart.")
     lines += hash_lines(report, result, root)
     return lines
 

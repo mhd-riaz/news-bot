@@ -8,6 +8,7 @@ import json
 import random
 import shutil
 import socket
+import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -31,6 +32,10 @@ spec_verify = importlib.util.spec_from_file_location("poc5_verify", Path(__file_
 assert spec_verify is not None and spec_verify.loader is not None
 verify = importlib.util.module_from_spec(spec_verify)
 spec_verify.loader.exec_module(verify)
+spec_loader = importlib.util.spec_from_file_location("poc5_frozen", Path(__file__).parents[2] / "poc/poc5_frozen.py")
+assert spec_loader is not None and spec_loader.loader is not None
+loader = importlib.util.module_from_spec(spec_loader)
+spec_loader.loader.exec_module(loader)
 BASE = datetime(2026, 12, 1, tzinfo=UTC)
 MICRO = timedelta(microseconds=1)
 
@@ -162,17 +167,37 @@ def test_cut_equality_counts_as_alike_for_the_candidate_floor():
         assert (len(found["i"]) == 1) is kept
 
 
-def test_arms_use_the_cut_with_equality_for_linkage_and_dbscan():
-    for second, cut, together in ((np.float32(0.5), 0.5, True), (np.nextafter(np.float32(0.5), np.float32(0)), 0.5, False),
-                                  (np.float32(0.6), 0.6, True), (np.nextafter(np.float32(0.6), np.float32(0)), 0.6, False)):
-        matrix = sparse.csr_matrix(np.array([[1.0, 0.0], [second, 0.8]], dtype=np.float32))
-        rows = rows_for(["P", "P"])
-        stories = poc5.build_stories(rows, matrix)
-        found = poc5.scan_pairs(rows, matrix, stories, floor=0.4)
-        assert len(found["i"]) == 1
+AT_THE_CUT = ((np.float32(0.5), 0.5, True), (np.nextafter(np.float32(0.5), np.float32(0)), 0.5, False),
+              (np.float32(0.6), 0.6, True), (np.nextafter(np.float32(0.6), np.float32(0)), 0.6, False))
+
+
+def pair_at(second):
+    """One candidate pair whose cosine is `second`; a floor of 0.4 keeps it a candidate whatever the cut."""
+    matrix = sparse.csr_matrix(np.array([[1.0, 0.0], [second, 0.8]], dtype=np.float32))
+    rows = rows_for(["P", "P"])
+    stories = poc5.build_stories(rows, matrix)
+    found = poc5.scan_pairs(rows, matrix, stories, floor=0.4)
+    assert len(found["i"]) == 1
+    return matrix, stories, found
+
+
+def test_average_linkage_joins_a_pair_exactly_at_the_cut_and_not_the_next_float_below_it():
+    for second, cut, together in AT_THE_CUT:
+        matrix, stories, found = pair_at(second)
         linked = poc5.average_linkage(matrix, stories, found["i"], found["j"], found["sim"], cut)["rep"]
+        assert bool(linked[0] == linked[1]) is together
+
+
+def test_dbscan_joins_a_pair_exactly_at_the_cut_and_not_the_next_float_below_it():
+    for second, cut, together in AT_THE_CUT:
+        _, _, found = pair_at(second)
         density = poc5.dbscan_groups(2, found["i"], found["j"], found["sim"], cut, min_samples=2)["rep"]
-        assert bool(linked[0] == linked[1]) is together and bool(density[0] == density[1]) is together
+        assert bool(density[0] == density[1]) is together
+
+
+def test_edge_counts_at_the_cuts_count_a_pair_exactly_at_the_cut():
+    for second, cut, together in AT_THE_CUT:
+        _, _, found = pair_at(second)
         assert poc5.edges_at_cut(found["sim"])[f"{cut:.1f}"] == int(together)
 
 
@@ -255,6 +280,65 @@ def test_audit_catches_a_vector_test_that_differs_from_the_guard(monkeypatch):
     monkeypatch.setattr(poc5, "forbidden_mask", lambda *_args: np.zeros(1, dtype=bool))
     with pytest.raises(RuntimeError, match="vector pair test"):
         poc5.average_linkage(matrix, stories, found["i"], found["j"], found["sim"], 0.5)
+
+
+def test_piece_distances_forbid_exactly_the_pairs_production_forbids_in_every_block():
+    rng = random.Random(8)
+    count = 30
+    offsets = [timedelta(hours=rng.choice([0, 20, 40, 48, 68, 96])) + rng.choice([-MICRO, timedelta(0), MICRO])
+               for _ in range(count)]
+    rows = rows_for([rng.choice(["P1", "P2"]) for _ in range(count)], offsets)
+    vectors = np.abs(np.random.default_rng(8).normal(size=(count, 3))) + 0.1
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    matrix, stories = build(rows, vectors)
+    members = np.array([n for n in range(count) if n % 7 != 3])  # a piece is a subset of the stories
+    gram = (matrix @ matrix.T).toarray().astype(np.float64)
+    pairs = [(int(members[a]), int(members[b])) for a in range(len(members)) for b in range(a + 1, len(members))]
+    forbidden = np.array([abs(int(stories.times[i]) - int(stories.times[j])) > poc5.WINDOW_US
+                          or is_recurring_template(stories.docs[i], stories.docs[j]) for i, j in pairs])
+    gap = np.array([abs(int(stories.times[i]) - int(stories.times[j])) for i, j in pairs])
+    same = np.array([stories.publisher[i] == stories.publisher[j] for i, j in pairs])
+    assert ((gap == poc5.GUARD_US) & same).any() and ((gap == poc5.GUARD_US + 1) & same).any()
+    assert (gap == poc5.WINDOW_US).any() and (gap == poc5.WINDOW_US + 1).any() and forbidden.any() and (~forbidden).any()
+    expected = np.array([max(0.0, 1.0 - gram[i, j]) for i, j in pairs])
+    for block in (1, 2, 7, 256):  # a block smaller than the piece must give the same distances
+        got = poc5.piece_distances(members, matrix, stories, block=block)
+        assert ((got == poc5.FORBIDDEN_DISTANCE) == forbidden).all()
+        assert np.allclose(got[~forbidden], expected[~forbidden], atol=1e-6)
+
+
+def test_piecewise_average_linkage_equals_whole_matrix_average_linkage_with_forbidden_pairs():
+    rng = np.random.default_rng(23)
+    count = 60
+    vectors = rng.normal(size=(8, 10))[rng.integers(0, 8, count)] + 0.6 * rng.normal(size=(count, 10))
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    offsets = [timedelta(hours=float(h)) for h in rng.integers(0, 90, count)]
+    publishers = [f"P{k}" for k in rng.integers(0, 3, count)]
+    twins = np.array([[1.0, 0.2, 0, 0], [1.0, 0.3, 0, 0], [0, 0, 1.0, 0.4], [0, 0, 0.8, 1.0]])  # two pieces of two
+    twins /= np.linalg.norm(twins, axis=1, keepdims=True)
+    vectors = np.vstack([np.hstack([vectors, np.zeros((count, 4))]), np.hstack([np.zeros((4, 10)), twins])])
+    rows = rows_for([*publishers, "A1", "A2", "B1", "B2"], [*offsets, *(timedelta(hours=h) for h in (10, 12, 30, 31))])
+    count += 4
+    matrix, stories, found = scan(rows, vectors)
+    gram = (matrix @ matrix.T).toarray().astype(np.float64)
+    forbidden = np.array([[a != b and (abs(int(stories.times[a]) - int(stories.times[b])) > poc5.WINDOW_US
+                                       or is_recurring_template(stories.docs[a], stories.docs[b]))
+                           for b in range(count)] for a in range(count)])
+    plain = np.maximum(0.0, 1.0 - gram)
+    np.fill_diagonal(plain, 0.0)
+
+    def whole(distances, cut):
+        merged = fcluster(scipy_linkage(squareform(distances, checks=False), method="average"),
+                          t=1.0 - cut, criterion="distance")
+        return poc5.canonical(merged).tolist()
+
+    forbidden_matters = False
+    for cut in (0.5, 0.6, 0.7):
+        result = poc5.average_linkage(matrix, stories, found["i"], found["j"], found["sim"], cut)
+        want = whole(np.where(forbidden, poc5.FORBIDDEN_DISTANCE, plain), cut)
+        assert result["details"]["pieces"] >= 2 and result["rep"].tolist() == want
+        forbidden_matters |= whole(plain, cut) != want
+    assert forbidden_matters  # without the forbidden pairs the groups would be different
 
 
 # --- DBSCAN -----------------------------------------------------------------------------------------
@@ -635,6 +719,57 @@ def test_scoring_refuses_runs_from_other_code_or_with_changed_groups_or_a_change
     assert poc5.aggregate(out, snapshot, expected_sha256=None)["selection"]["selected"]
 
 
+def test_scoring_refuses_other_pairs_other_status_uncommitted_code_other_inputs_and_other_exclusions(trial_run, tmp_path):
+    snapshot, out, _, _ = trial_run
+
+    def refused(name, path, change, error, match):
+        copy = tmp_path / name
+        shutil.copytree(out, copy)
+        record = read_json(copy / path)
+        change(record)
+        (copy / path).write_text(json.dumps(record))
+        with pytest.raises(error, match=match):
+            poc5.aggregate(copy, snapshot, expected_sha256=None)
+
+    other = "0" * 64
+    refused("pairs", "runs/pairs/r2/result.json", lambda record: record.update(candidate_sha256=other),
+            RuntimeError, "candidate pairs differ between runs")
+    refused("arm-pairs", "runs/linkage-0.5/r2/result.json", lambda record: record.update(candidate_sha256=other),
+            RuntimeError, "used other candidate pairs")
+    refused("status", "runs/linkage-0.5/r2/result.json", lambda record: record.update(status="refused"),
+            RuntimeError, "runs differ in status")
+    refused("uncommitted", "runs/dbscan-0.6/r3/result.json",
+            lambda record: record["startup"].update(code_changed_since_commit=True), RuntimeError, "uncommitted code")
+    refused("inputs", "runs/dbscan-0.6/r3/result.json", lambda record: record["inputs"].update(stories=1),
+            RuntimeError, "different inputs")
+    refused("exclusions", "inputs/inputs.json", lambda record: record["exclusions"].update(total=-1),
+            ValueError, "exclusion counts differ")
+
+
+def test_a_failing_child_stops_the_trial_and_its_log_needs_a_new_private_path(private, tmp_path, monkeypatch):
+    calls = []
+
+    def fake_run(command, **options):
+        calls.append((command, options))
+        return subprocess.CompletedProcess(command, 0 if len(calls) == 1 else 3, "", "boom")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    out = private / "trial"
+    out.mkdir(parents=True)
+    poc5.run_child(tmp_path / "snapshot", out, "pairs", 2)  # a child that exits cleanly leaves no log
+    command, options = calls[0]
+    assert command[2:4] == ["run", "pairs"] and command[-1] == "2" and options["env"]["NEWS_ENV_FILE"] == "/nonexistent/x.env"
+    assert not list(out.glob("*.stderr.txt"))
+    with pytest.raises(RuntimeError, match="child failed: pairs run 2; details in"):
+        poc5.run_child(tmp_path / "snapshot", out, "pairs", 2)
+    assert (out / "pairs-r2.stderr.txt").read_text() == "boom"
+    with pytest.raises(RuntimeError, match="no log was written"):  # the log is never overwritten
+        poc5.run_child(tmp_path / "snapshot", out, "pairs", 2)
+    with pytest.raises(RuntimeError, match="no log was written"):  # and never goes outside the private folder
+        poc5.run_child(tmp_path / "snapshot", tmp_path / "elsewhere", "pairs", 2)
+    assert not (tmp_path / "elsewhere").exists()
+
+
 # --- guards ------------------------------------------------------------------------------------------
 
 def test_private_output_guards_escape_commit_symlink_and_overwrite(private, tmp_path):
@@ -651,12 +786,28 @@ def test_private_output_guards_escape_commit_symlink_and_overwrite(private, tmp_
         poc5.save(private / "once.json", {})
 
 
-def test_env_and_offline_guards_refuse_connections_and_existing_env(monkeypatch):
+def test_an_existing_env_file_setting_is_refused(monkeypatch):
     monkeypatch.setenv("NEWS_ENV_FILE", "/dev/null")
     with pytest.raises(RuntimeError, match="NEWS_ENV_FILE"):
         poc5.require_no_env_file()
+    monkeypatch.delenv("NEWS_ENV_FILE")
+    with pytest.raises(RuntimeError, match="NEWS_ENV_FILE"):
+        poc5.require_no_env_file()
+
+
+def test_offline_refuses_create_connection():
     with poc5.offline(), pytest.raises(RuntimeError, match="offline"):
         socket.create_connection(("127.0.0.1", 1))
+
+
+def test_offline_refuses_a_plain_socket_connect():
+    with poc5.offline(), socket.socket() as stream, pytest.raises(RuntimeError, match="offline"):
+        stream.connect(("127.0.0.1", 1))
+
+
+def test_offline_refuses_a_socket_connect_ex():
+    with poc5.offline(), socket.socket() as stream, pytest.raises(RuntimeError, match="offline"):
+        stream.connect_ex(("127.0.0.1", 1))
 
 
 def test_clean_tree_guard_checks_startup_and_current_commit(monkeypatch):
@@ -687,6 +838,155 @@ def test_hashes_are_canonical_and_detect_changes():
     assert poc5.groups_sha256(["a", "b"]) == hashlib.sha256(b'["a", "b"]').hexdigest()
 
 
+# --- the standalone loader for Trial B -------------------------------------------------------------------
+
+@pytest.fixture
+def frozen_run(trial_run):
+    snapshot, out, result, rows = trial_run
+    return snapshot, out, result, rows, poc5.freeze(out, snapshot, expected_sha256=None)
+
+
+def edit_json(path, change):
+    document = read_json(path)
+    change(document)
+    path.write_text(json.dumps(document))
+
+
+def test_frozen_loader_returns_what_the_trial_froze_at_any_commit_and_names_the_stories(frozen_run, tmp_path):
+    snapshot, out, result, rows, _ = frozen_run
+    own = poc5.frozen_populations(out)
+    moved = tmp_path / "elsewhere/trial"
+    shutil.copytree(out, moved)
+    with pytest.raises(ValueError, match="current commit"):  # the trial's own check works only at its commit
+        poc5.frozen_populations(moved)
+    loaded = loader.load_frozen(moved)
+    assert "ids" not in loaded and loaded["rule"] == result["selection"]["selected"] and loaded["groups"] == own["groups"]
+    for name in ("candidate", "cogrouped", "separated"):
+        assert loaded[name].keys() == own[name].keys()
+        assert all(np.array_equal(loaded[name][key], own[name][key]) for key in own[name])
+    assert loader.load_frozen(moved, snapshot=snapshot)["ids"] == [row["id"] for row in rows]
+
+
+def test_frozen_loader_applies_the_same_selection_rule_as_the_trial():
+    assert loader.ORDER == poc5.SELECTION_ORDER and loader.MAX_GROUP == poc5.MAX_GROUP
+    tables = [{name: entry(10) for name in poc5.ARMS},
+              {**{name: entry(10) for name in poc5.ARMS}, "linkage-0.5": entry(31), "dbscan-0.5": entry(30)},
+              {"linkage-0.5": entry(None, status="refused"), "dbscan-0.5": entry(4, identical=False),
+               "linkage-0.6": entry(40), "dbscan-0.6": entry(31), "linkage-0.7": entry(5), "dbscan-0.7": entry(1)},
+              {name: entry(30) for name in poc5.ARMS}, {name: entry(31) for name in poc5.ARMS}, {}]
+    for table in tables:
+        assert loader.fixed_selection(table) == poc5.select_rule(table)["selected"]
+
+
+def test_frozen_loader_refuses_a_changed_file_extra_files_and_changed_assignments_or_populations(frozen_run, tmp_path):
+    _, out, _, _, _ = frozen_run
+
+    def refused(name, change, match):
+        copy = tmp_path / name
+        shutil.copytree(out, copy)
+        change(copy)
+        with pytest.raises(ValueError, match=match):
+            loader.load_frozen(copy)
+
+    def flip_a_byte(folder):
+        path = folder / "frozen/cogrouped_sim.npy"
+        data = path.read_bytes()
+        path.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+
+    def hide(folder, name):  # make the manifest list the changed file's new hash
+        edit_json(folder / "frozen/frozen.json", lambda manifest: manifest["files"].update({name: poc5.digest(folder / "frozen" / name)}))
+
+    def other_groups(folder):
+        path = folder / "frozen/groups.json"
+        groups = json.loads(path.read_text())
+        groups[-1] = groups[0]
+        path.write_text(json.dumps(groups))
+        hide(folder, "groups.json")
+
+    def other_candidates(folder):
+        path = folder / "frozen/candidate_sim.npy"
+        np.save(path, np.load(path)[::-1].copy())
+        hide(folder, "candidate_sim.npy")
+
+    refused("changed", flip_a_byte, "a frozen file was changed: cogrouped_sim.npy")
+    refused("extra", lambda folder: (folder / "frozen/notes.txt").write_text("not listed"), "other files than its manifest lists")
+    refused("groups", other_groups, "differ from their recorded hash")
+    refused("candidates", other_candidates, "populations are not consistent")
+    refused("count", lambda folder: edit_json(folder / "frozen/frozen.json", lambda manifest: manifest.update(
+        cogrouped_pairs=manifest["cogrouped_pairs"] + 1)), "populations are not consistent")
+
+
+def test_frozen_loader_binds_the_manifest_to_the_saved_result_and_selection(frozen_run, tmp_path):
+    _, out, _, _, manifest = frozen_run
+
+    def refused(name, change, match):
+        copy = tmp_path / name
+        shutil.copytree(out, copy)
+        change(copy)
+        with pytest.raises(ValueError, match=match):
+            loader.load_frozen(copy)
+
+    def manifest_edit(change):
+        return lambda folder: edit_json(folder / "frozen/frozen.json", change)
+
+    def one_more_line(name):
+        return lambda folder: (folder / name).write_text((folder / name).read_text() + "\n")
+
+    def too_large_selected_group(folder):  # a forged result whose digest the manifest also lists
+        edit_json(folder / "result.json", lambda result: result["arms"][manifest["rule"]].update(largest_group=99))
+        manifest_edit(lambda saved: saved.update(result_sha256=poc5.digest(folder / "result.json")))(folder)
+
+    other = "0" * 64
+    refused("result", one_more_line("result.json"), "result or selection differs")
+    refused("selection", one_more_line("selection.json"), "result or selection differs")
+    refused("manifest-selection", manifest_edit(lambda saved: saved["selection"].update(outcome="not met")),
+            "does not match the saved selection")
+    refused("fixed-rule", too_large_selected_group, "does not follow the fixed rule")
+    refused("run-groups", manifest_edit(lambda saved: saved.update(run_groups_sha256=other)),
+            "differ from the selected rule's saved groups")
+    refused("candidates", manifest_edit(lambda saved: saved.update(candidate_sha256=other)),
+            "candidate pairs differ from the saved result")
+
+
+def test_frozen_loader_refuses_another_snapshot_and_groups_not_named_by_their_first_member(frozen_run, tmp_path, monkeypatch):
+    snapshot, out, _, rows, _ = frozen_run
+    other = tmp_path / "other-snapshot"
+    shutil.copytree(snapshot, other)
+    with (other / "documents.jsonl").open("a", encoding="utf-8") as stream:
+        stream.write((snapshot / "documents.jsonl").read_text(encoding="utf-8").splitlines()[0] + "\n")
+    with pytest.raises(ValueError, match="differs from the one that was frozen"):
+        loader.load_frozen(out, snapshot=other)
+    ids = [row["id"] for row in rows]
+    for wrong in (ids[::-1], ids[:-1]):
+        monkeypatch.setattr(loader, "story_ids", lambda *_args, wrong=wrong: wrong)
+        with pytest.raises(ValueError, match="name each group by its first member"):
+            loader.load_frozen(out, snapshot=snapshot)
+
+
+def test_frozen_loader_command_prints_counts_only_and_refuses_other_folders_and_an_env_file(
+        frozen_run, tmp_path, monkeypatch, capsys):
+    snapshot, out, _, _, manifest = frozen_run
+    own = poc5.frozen_populations(out)
+    monkeypatch.setenv("NEWS_ENV_FILE", "/nonexistent/x.env")
+    monkeypatch.setattr(loader, "ALLOWED", out.parent)
+    monkeypatch.setattr("sys.argv", ["poc5_frozen.py", str(out), "--snapshot", str(snapshot)])
+    loader.main()
+    counts = {"frozen_ok": True, "rule": manifest["rule"], "candidate_pairs": manifest["candidate_pairs"],
+              "cogrouped_pairs": manifest["cogrouped_pairs"],
+              "cogrouped_below_cosine_0.5": int((own["cogrouped"]["sim"].astype(np.float64) < 0.5).sum()),
+              "separated_pairs": manifest["separated_pairs"]}
+    assert json.loads(capsys.readouterr().out) == {**counts, "story_ids_checked": True}
+    monkeypatch.setattr("sys.argv", ["poc5_frozen.py", str(out)])
+    loader.main()
+    assert json.loads(capsys.readouterr().out) == {**counts, "story_ids_checked": False}
+    monkeypatch.setattr("sys.argv", ["poc5_frozen.py", str(tmp_path)])
+    with pytest.raises(ValueError, match="private POC.5"):
+        loader.main()
+    monkeypatch.setenv("NEWS_ENV_FILE", "/dev/null")
+    with pytest.raises(RuntimeError, match="NEWS_ENV_FILE"):
+        loader.main()
+
+
 # --- the independent check --------------------------------------------------------------------------
 
 def test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidence(trial_run):
@@ -694,16 +994,27 @@ def test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidenc
     report = verify.recalculate(out, snapshot)
     assert report["verified"] and report["selected"] == result["selection"]["selected"]
     assert all(report["rules"][arm].get("independent_dbscan_equal") for arm in poc5.ARMS if arm.startswith("dbscan"))
-    assert all(report["rules"][arm]["linkage_properties"]["adjacent_group_pairs_checked"] >= 0
-               for arm in poc5.ARMS if arm.startswith("linkage"))
+    properties = [report["rules"][arm]["linkage_properties"] for arm in poc5.ARMS if arm.startswith("linkage")]
+    assert len(properties) == 3 and all(entry["groups_inside_one_piece"] and entry["mergeable_group_pairs"] == 0
+                                         and entry["groups_above_the_distance_cut"] == 0
+                                         and entry["groups_with_a_forbidden_pair"] == 0 for entry in properties)
+    assert any(entry["adjacent_group_pairs_checked"] > 0 for entry in properties)
+    for arm in poc5.ARMS:
+        if arm.startswith("linkage"):
+            kept = result["arms"][arm]["kept_from_today"]
+            assert report["rules"][arm]["lost_from_today"]["total"] == kept["today_pairs"] - kept["pairs_kept_together"]
     poc5.freeze(out, snapshot, expected_sha256=None)
     after = verify.recalculate(out, snapshot)
     assert after["frozen"]["rule"] == result["selection"]["selected"] and after["frozen"]["cogrouped_pairs"] > 0
     rows = verify.public_rows(after, read_json(out / "result.json"), out)
-    assert rows[0].startswith("| Rule | Groups |") and sum(row.startswith("| today |") for row in rows) == 2
-    assert sum(row.startswith("| linkage-") for row in rows) == 9 and sum(row.startswith("| dbscan-") for row in rows) == 9
+    assert rows[0].startswith("| Rule | Groups |") and sum(row.startswith("| today |") for row in rows) == 3
+    assert sum(row.startswith("| linkage-") for row in rows) == 12 and sum(row.startswith("| dbscan-") for row in rows) == 12
     assert any(row.startswith("- **Selection:** ") for row in rows) and any(row.startswith("- **Frozen for Trial B") for row in rows)
     assert any(poc5.digest(out / "result.json") in row for row in rows)
+    header = next(n for n, row in enumerate(rows) if row.startswith("| Rule | Groups of 2 |"))
+    assert [row.split(" | ")[0] for row in rows[header + 2:header + 9]] == [f"| {rule}" for rule in ("today", *poc5.ARMS)]
+    lost = [row for row in rows if row.startswith("- **Today's grouped pairs not kept by linkage-")]
+    assert len(lost) == 3 and all("allowed but kept apart" in row for row in lost)
 
 
 def test_verifier_rejects_changed_numbers_hashes_groups_pairs_and_selection(trial_run, tmp_path):
@@ -807,6 +1118,23 @@ def test_verifier_metrics_match_the_trial_on_random_groupings():
         assert verify.metrics_of(rep, other) == poc5.group_metrics(rep, stories)
         assert verify.forbidden_counts(rep, other) == poc5.forbidden_report(rep, stories)
         assert verify.kept_counts(today, rep) == poc5.kept_together(today, rep)
+
+
+def test_verifier_splits_the_pairs_a_rule_did_not_keep_from_today_by_reason():
+    offsets = [timedelta(0), timedelta(hours=20), timedelta(hours=20) + MICRO, timedelta(hours=48),
+               timedelta(hours=48) + MICRO, timedelta(hours=5), timedelta(hours=100)]
+    rows = rows_for(["P", "P", "P", "Q", "Q", "R", "P"], offsets, verified=[True] * 5 + [False, True])
+    stories = verify.stories_from(rows, sparse.csr_matrix(np.ones((7, 1), dtype=np.float32)))
+    together = np.zeros(7, dtype=np.int64)  # today's rule joined all seven: 21 pairs
+    # Excluded: the 6 pairs of story 5. More than 48 h apart: story 6 with stories 0 to 4 (judged before the guard,
+    # though 0, 1 and 2 share its publisher) and story 0 with story 4. Blocked: P at 0 h and at 20 h + 1 microsecond.
+    # The other 8, including P at exactly 20 h and Q at exactly 48 h, are allowed.
+    assert verify.lost_reasons(together, np.arange(7), stories) == {
+        "excluded_story": 6, "more_than_48_h_apart": 6, "blocked_by_guard": 1, "allowed_but_kept_apart": 8, "total": 21}
+    kept = np.array([0, 0, 2, 3, 4, 5, 6])  # stories 0 and 1 stay together: that pair is no longer lost
+    assert verify.lost_reasons(together, kept, stories) == {
+        "excluded_story": 6, "more_than_48_h_apart": 6, "blocked_by_guard": 1, "allowed_but_kept_apart": 7, "total": 20}
+    assert verify.lost_reasons(np.arange(7), np.arange(7), stories)["total"] == 0  # today grouped nothing
 
 
 def test_verifier_dbscan_reference_matches_the_trial_function():

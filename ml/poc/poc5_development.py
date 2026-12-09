@@ -1,8 +1,10 @@
-"""Made-up full-size rehearsal and targeted test mutations for POC.5 Trial A. Never reads the real dataset.
+"""Made-up full-size rehearsal, largest-piece stress run and targeted test mutations for POC.5 Trial A.
+Never reads the real dataset.
 
 Run with NEWS_ENV_FILE=/nonexistent/x.env and uv run --no-sync python
-poc/poc5_development.py rehearse|mutations --output artifacts/poc/poc-5/<commit>/<name>.json.
-Only the synthetic rehearsal and the temporary mutant copies use /tmp; both are deleted on exit.
+poc/poc5_development.py rehearse|mutations|stress --output artifacts/poc/poc-5/<commit>/<name>.json.
+Only the synthetic rehearsal and the temporary mutant copies use /tmp; both are deleted on exit. The stress run
+holds one made-up 20,000-story piece in memory and writes nothing else.
 """
 
 from __future__ import annotations
@@ -139,6 +141,31 @@ def rehearse(articles: int = 50_000, runs: int = 1) -> dict:
     return summary
 
 
+def stress() -> dict:
+    """The largest piece the trial accepts, made up: one chain of MAX_PIECE stories through exact average linkage."""
+    import poc5_events as p
+    from scipy import sparse
+    from sklearn.preprocessing import normalize
+    size, features, per_story = p.MAX_PIECE, 3_000, 20
+    rng = np.random.default_rng(p.SEED)
+    rows = [{"id": f"x{n:05}", "title": "made up", "publisher": f"P{n % 9}", "date_verified": True,
+             "published_at": (BASE + timedelta(minutes=int(minutes))).isoformat()}
+            for n, minutes in enumerate(rng.integers(0, 2_400, size))]
+    columns = rng.integers(0, features, size=(size, per_story))
+    values = rng.random((size, per_story)) + 0.1
+    matrix = sparse.csr_matrix((values.ravel(), columns.ravel(), np.arange(0, size * per_story + 1, per_story)),
+                               shape=(size, features))
+    matrix.sum_duplicates()
+    matrix = normalize(matrix).astype(np.float32).tocsr()
+    stories = p.build_stories(rows, matrix)
+    left = np.arange(size - 1, dtype=np.int32)
+    outcome, seconds, before = p.timed(lambda: p.average_linkage(
+        matrix, stories, left, left + 1, np.full(size - 1, 0.9, dtype=np.float32), 0.5))
+    return {"synthetic": True, "stories": size, "chain_edges": size - 1, "bound": p.MAX_PIECE, "status": outcome["status"],
+            "details": outcome["details"], "groups": int(len(set(outcome["rep"].tolist()))), "seconds": seconds,
+            "peak_memory_bytes": p.peak_memory(), "peak_memory_before_bytes": before}
+
+
 MUTATIONS = {
     "test_candidate_pairs_are_unique_sorted_batch_independent_and_stage_counts_add_up":
         ("events", "upper = right > left", "upper = right >= left"),
@@ -152,8 +179,14 @@ MUTATIONS = {
         ("events", 'if row.get("date_verified") is True:', "if True:"),
     "test_cut_equality_counts_as_alike_for_the_candidate_floor":
         ("events", "wide = score.astype(np.float64) >= floor", "wide = score.astype(np.float64) > floor"),
-    "test_arms_use_the_cut_with_equality_for_linkage_and_dbscan":
-        ("events", "keep = sim.astype(np.float64) >= cut", "keep = sim.astype(np.float64) > cut"),
+    "test_average_linkage_joins_a_pair_exactly_at_the_cut_and_not_the_next_float_below_it":
+        ("events", "keep = sim.astype(np.float64) >= cut\n    ei, ej = ei[keep].astype(np.int64), ej[keep].astype(np.int64)",
+         "keep = sim.astype(np.float64) > cut\n    ei, ej = ei[keep].astype(np.int64), ej[keep].astype(np.int64)"),
+    "test_dbscan_joins_a_pair_exactly_at_the_cut_and_not_the_next_float_below_it":
+        ("events", "keep = sim.astype(np.float64) >= cut\n    i, j = ei[keep].astype(np.int64), ej[keep].astype(np.int64)",
+         "keep = sim.astype(np.float64) > cut\n    i, j = ei[keep].astype(np.int64), ej[keep].astype(np.int64)"),
+    "test_edge_counts_at_the_cuts_count_a_pair_exactly_at_the_cut":
+        ("events", "int((sim.astype(np.float64) >= cut).sum())", "int((sim.astype(np.float64) > cut).sum())"),
     "test_scan_counts_todays_funnel_with_the_production_comparison":
         ("events", "near = ~(score < np.float32(TODAY_CUT))", "near = score > np.float32(TODAY_CUT)"),
     "test_average_linkage_splits_a_chain_that_single_link_would_join":
@@ -167,13 +200,23 @@ MUTATIONS = {
         ("events", 'if details["largest_piece"] > max_piece:', "if False:"),
     "test_audit_catches_a_vector_test_that_differs_from_the_guard":
         ("events", "if forbidden != scalar:", "if False:"),
+    "test_piece_distances_forbid_exactly_the_pairs_production_forbids_in_every_block": [
+        ("events", "(gap > WINDOW_US) | ((publisher[r + 1:] == publisher[r]) & (gap > GUARD_US))",
+         "(gap > WINDOW_US) | ((publisher[r + 1:] == publisher[r]) & (gap >= GUARD_US))"),
+        ("events", "distance[(gap > WINDOW_US) |", "distance[(gap >= WINDOW_US) |"),
+        ("events", "(publisher[r + 1:] == publisher[r]) & (gap > GUARD_US)", "(publisher[r + 1:] != publisher[r]) & (gap > GUARD_US)"),
+    ],
+    "test_piecewise_average_linkage_equals_whole_matrix_average_linkage_with_forbidden_pairs": [
+        ("events", "rep[members] = members[canonical(merged)]", "rep[members] = canonical(merged)"),
+        ("events", "pieces = np.flatnonzero(sizes >= 2)", "pieces = np.flatnonzero(sizes >= 3)"),
+    ],
     "test_dbscan_keeps_zero_distance_neighbours_and_clips_rounding_above_one":
         ("events", "graph = sparse.csr_matrix((data, columns, indptr), shape=(n, n))",
          "graph = sparse.csr_matrix((data, columns, indptr), shape=(n, n))\n    graph.eliminate_zeros()"),
     "test_dbscan_noise_stays_alone_and_a_story_counts_itself":
         ("events", "labels[noise] = n + np.flatnonzero(noise)", "labels[noise] = n"),
     "test_dbscan_matches_a_reference_and_a_border_story_joins_the_first_cluster_in_snapshot_order":
-        ("events", "eps=1.0 - cut", "eps=0.0"),
+        ("events", "eps=1.0 - cut", "eps=1.0 - cut - 0.1"),
     "test_rules_without_any_pair_leave_every_story_alone":
         ("events", "np.cumsum(np.bincount(rows, minlength=n), out=indptr[1:])", "np.cumsum(np.bincount(rows), out=indptr[1:])"),
     "test_arms_use_three_as_min_samples_and_dispatch_by_name":
@@ -215,18 +258,42 @@ MUTATIONS = {
     "test_scoring_refuses_runs_from_other_code_or_with_changed_groups_or_a_changed_today_arm":
         ("events", "def load_rule(name: str, runs: list[dict]) -> dict:\n        check_children(runs, reference, inputs)",
          "def load_rule(name: str, runs: list[dict]) -> dict:\n        pass"),
+    "test_scoring_refuses_other_pairs_other_status_uncommitted_code_other_inputs_and_other_exclusions": [
+        ("events", 'raise RuntimeError("the candidate pairs differ between runs")', "pass"),
+        ("events", 'raise RuntimeError(f"{name}: a run used other candidate pairs")', "pass"),
+        ("events", 'if len({run["status"] for run in runs}) != 1:', "if False:"),
+        ("events", 'if run["startup"].get("code_changed_since_commit") is not False:', "if False:"),
+        ("events", 'if run["inputs"] != inputs:', "if False:"),
+        ("events", 'if exclusion_counts(stories) != inputs["exclusions"]:', "if False:"),
+    ],
+    "test_a_failing_child_stops_the_trial_and_its_log_needs_a_new_private_path": [
+        ("events", "if completed.returncode:", "if False:"),
+        ("events", 'log = output_directory(output / f"{step}-r{repeat}.stderr.txt")',
+         'log = output / f"{step}-r{repeat}.stderr.txt"'),
+    ],
     "test_private_output_guards_escape_commit_symlink_and_overwrite":
         ("events", "path, root = path.resolve(), OUTPUT_ROOT.resolve()", "path, root = path.absolute(), OUTPUT_ROOT.absolute()"),
-    "test_env_and_offline_guards_refuse_connections_and_existing_env":
+    "test_an_existing_env_file_setting_is_refused":
+        ("events", 'if value != "/nonexistent/x.env" or Path(value).exists():', "if False:"),
+    "test_offline_refuses_create_connection":
         ("events", 'patch.object(socket, "create_connection", refuse)', 'patch.object(socket, "create_connection", lambda *a, **k: None)'),
+    "test_offline_refuses_a_plain_socket_connect":
+        ("events", 'patch.object(socket.socket, "connect", refuse)', 'patch.object(socket.socket, "connect", lambda *a, **k: None)'),
+    "test_offline_refuses_a_socket_connect_ex":
+        ("events", 'patch.object(socket.socket, "connect_ex", refuse)', 'patch.object(socket.socket, "connect_ex", lambda *a, **k: None)'),
     "test_clean_tree_guard_checks_startup_and_current_commit":
         ("events", "def ensure_clean() -> None:\n", "def ensure_clean() -> None:\n    return\n"),
     "test_the_acceptance_seed_is_refused":
         ("events", "if SEED == ACCEPTANCE_SEED:", "if False:"),
     "test_hashes_are_canonical_and_detect_changes":
         ("events", "canonical.sort_indices()", "pass"),
-    "test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidence":
+    "test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidence": [
         ("verify", "wide = score.astype(np.float64) >= 0.5", "wide = score.astype(np.float64) >= 0.6"),
+        ("verify", "adjacent = {tuple(sorted(pair)) for pair in zip(first[apart].tolist(), second[apart].tolist(), strict=True)}",
+         "adjacent = set()"),
+        ("verify", "Today's grouped pairs not kept by {name}", "Pairs from today not kept by {name}"),
+        ("verify", '"| Rule | Groups of 2 | Groups of 3 |', '"| Rule | Groups of two | Groups of 3 |'),
+    ],
     "test_verifier_rejects_changed_numbers_hashes_groups_pairs_and_selection":
         ("verify", "elif not same(got, want):", "elif False:"),
     "test_verifier_checks_average_linkage_properties_directly":
@@ -241,16 +308,56 @@ MUTATIONS = {
         ("verify", "core = [len(near[i]) >= MIN_SAMPLES for i in range(n)]", "core = [len(near[i]) >= MIN_SAMPLES + 1 for i in range(n)]"),
     "test_verifier_refuses_other_folders_and_an_existing_env_file":
         ("verify", "if not root.is_relative_to(allowed) or root == allowed:", "if False:"),
+    "test_verifier_splits_the_pairs_a_rule_did_not_keep_from_today_by_reason": [
+        ("verify", 'guard = ~excluded & ~outside & (stories["publisher"][left] == stories["publisher"][right]) & (gap > GUARD_US)',
+         'guard = ~excluded & ~outside & (stories["publisher"][left] == stories["publisher"][right]) & (gap >= GUARD_US)'),
+        ("verify", "outside = ~excluded & (gap > WINDOW_US)", "outside = ~excluded & (gap >= WINDOW_US)"),
+        ("verify", 'excluded = ~(stories["eligible"][left] & stories["eligible"][right])',
+         'excluded = np.zeros(len(left), dtype=bool)'),
+        ("verify", "guard = ~excluded & ~outside &", "guard = ~excluded &"),
+    ],
+    "test_frozen_loader_returns_what_the_trial_froze_at_any_commit_and_names_the_stories":
+        ("frozen", '"separated": apart,', '"separated": candidates,'),
+    "test_frozen_loader_applies_the_same_selection_rule_as_the_trial": [
+        ("frozen", 'arm["largest_group"] <= MAX_GROUP:', 'arm["largest_group"] < MAX_GROUP:'),
+        ("frozen", 'if arm and arm["status"] == "ok" and arm["identical_runs"] and', 'if arm and arm["status"] == "ok" and'),
+        ("frozen", 'ORDER = ("linkage-0.5", "dbscan-0.5",', 'ORDER = ("dbscan-0.5", "linkage-0.5",'),
+    ],
+    "test_frozen_loader_refuses_a_changed_file_extra_files_and_changed_assignments_or_populations": [
+        ("frozen", "if sha(frozen / name) != expected:", "if False:"),
+        ("frozen", 'if {path.name for path in frozen.iterdir()} - {"frozen.json"} != set(manifest["files"]):', "if False:"),
+        ("frozen", 'if hashlib.sha256(json.dumps(groups).encode()).hexdigest() != manifest["groups_sha256"]:', "if False:"),
+        ("frozen", 'raise ValueError("the frozen populations are not consistent with the frozen assignments")', "pass"),
+    ],
+    "test_frozen_loader_binds_the_manifest_to_the_saved_result_and_selection": [
+        ("frozen", 'raise ValueError("the saved result or selection differs from the one that was frozen")', "pass"),
+        ("frozen", 'raise ValueError("frozen.json does not match the saved selection")', "pass"),
+        ("frozen", 'raise ValueError("the saved selection does not follow the fixed rule")', "pass"),
+        ("frozen", 'raise ValueError("the frozen assignments differ from the selected rule\'s saved groups")', "pass"),
+        ("frozen", 'raise ValueError("the frozen candidate pairs differ from the saved result")', "pass"),
+    ],
+    "test_frozen_loader_refuses_another_snapshot_and_groups_not_named_by_their_first_member": [
+        ("frozen", 'raise ValueError("the snapshot differs from the one that was frozen")', "pass"),
+        ("frozen", 'raise ValueError("the frozen group IDs do not name each group by its first member in the snapshot")', "pass"),
+    ],
+    "test_frozen_loader_command_prints_counts_only_and_refuses_other_folders_and_an_env_file": [
+        ("frozen", 'if os.environ.get("NEWS_ENV_FILE") != "/nonexistent/x.env":', "if False:"),
+        ("frozen", "if not args.folder.resolve().is_relative_to(ALLOWED.resolve()) or args.folder.resolve() == ALLOWED.resolve():", "if False:"),
+        ("frozen", '"story_ids_checked": "ids" in loaded', '"story_ids_checked": True'),
+        ("frozen", 'together["sim"].astype(np.float64) < 0.5', 'together["sim"].astype(np.float64) < 0.4'),
+    ],
 }
-FILES = {"events": "poc/poc5_events.py", "verify": "poc/poc5_verify.py"}
+FILES = {"events": "poc/poc5_events.py", "verify": "poc/poc5_verify.py", "frozen": "poc/poc5_frozen.py"}
 
 
-def mutations() -> dict:
+def mutations(only: str | None = None) -> dict:
     test_path = ML / "tests/newsmlv2/test_poc_events.py"
     tests = {node.name for node in ast.walk(ast.parse(test_path.read_text())) if isinstance(node, ast.FunctionDef)
              and node.name.startswith("test_")}
     if tests != MUTATIONS.keys():
-        raise RuntimeError(f"every new test needs exactly one targeted mutation: {sorted(tests ^ MUTATIONS.keys())}")
+        raise RuntimeError(f"every new test needs at least one targeted mutation: {sorted(tests ^ MUTATIONS.keys())}")
+    if clashes := sorted(name for name in tests for other in tests if name != other and name in other):
+        raise RuntimeError(f"pytest -k would also select longer test names: {clashes}")
     sources = {key: (ML / relative).read_text() for key, relative in FILES.items()}
     records = []
     with tempfile.TemporaryDirectory(prefix="newsbot-poc5-mutations-", dir="/tmp") as name:
@@ -258,45 +365,53 @@ def mutations() -> dict:
         for relative in ("poc", "tests/newsmlv2", "src/newsrec", "src/newsmlv2"):
             (root / relative).mkdir(parents=True)
         for relative in ("poc/harness.py", "poc/poc3_clusters.py", "poc/poc5_events.py", "poc/poc5_verify.py",
-                         "uv.lock", "tests/newsmlv2/test_poc_events.py", "tests/newsmlv2/conftest.py",
-                         "src/newsrec/model.py", "src/newsmlv2/dedup.py", "src/newsrec/data.py"):
+                         "poc/poc5_frozen.py", "uv.lock", "tests/newsmlv2/test_poc_events.py",
+                         "tests/newsmlv2/conftest.py", "src/newsrec/model.py", "src/newsmlv2/dedup.py",
+                         "src/newsrec/data.py"):
             shutil.copyfile(ML / relative, root / relative)
         environment = {**os.environ, "NEWS_ENV_FILE": "/nonexistent/x.env",
                        "PYTHONPATH": str(ML / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
         command = [sys.executable, "-m", "pytest", "-c", str(ML / "pyproject.toml"),
                    str(root / "tests/newsmlv2/test_poc_events.py"), "--tb=no", "-q", "-p", "no:cacheprovider",
                    f"--junitxml={root / 'mutation-result.xml'}"]
-        for test, (key, old, new) in MUTATIONS.items():
-            if old not in sources[key]:
-                raise RuntimeError(f"mutation anchor missing: {test}")
-            target = root / FILES[key]
-            target.write_text(sources[key].replace(old, new, 1))
-            completed = subprocess.run([*command, "-k", test], cwd=ML, env=environment, capture_output=True, text=True)
-            target.write_text(sources[key])
-            result_path = root / "mutation-result.xml"
-            suites = list(ET.parse(result_path).getroot().iter("testsuite")) if result_path.exists() else []
-            failures = sum(int(suite.get("failures", "0")) for suite in suites)
-            errors = sum(int(suite.get("errors", "0")) for suite in suites)
-            selected = sum(int(suite.get("tests", "0")) for suite in suites)
-            result_path.unlink(missing_ok=True)
-            if completed.returncode != 1 or (failures, errors, selected) != (1, 0, 1):
-                raise RuntimeError(f"mutation was not caught by {test}:\n{completed.stdout[-1500:]}\n{completed.stderr[-1500:]}")
-            records.append({"test": test, "mutation_caught": True})
-    return {"tests": len(records), "caught": len(records), "records": records,
+        for test, value in MUTATIONS.items():
+            if only and only not in test:
+                continue
+            for variant, (key, old, new) in enumerate(value if isinstance(value, list) else [value], 1):
+                if old not in sources[key]:
+                    raise RuntimeError(f"mutation anchor missing: {test} variant {variant}")
+                target = root / FILES[key]
+                target.write_text(sources[key].replace(old, new, 1))
+                completed = subprocess.run([*command, "-k", test], cwd=ML, env=environment, capture_output=True, text=True)
+                target.write_text(sources[key])
+                result_path = root / "mutation-result.xml"
+                suites = list(ET.parse(result_path).getroot().iter("testsuite")) if result_path.exists() else []
+                failures = sum(int(suite.get("failures", "0")) for suite in suites)
+                errors = sum(int(suite.get("errors", "0")) for suite in suites)
+                selected = sum(int(suite.get("tests", "0")) for suite in suites)
+                result_path.unlink(missing_ok=True)
+                if completed.returncode != 1 or (failures, errors, selected) != (1, 0, 1):
+                    raise RuntimeError(f"mutation was not caught by {test} variant {variant}:\n"
+                                       f"{completed.stdout[-1500:]}\n{completed.stderr[-1500:]}")
+                records.append({"test": test, "variant": variant, "file": FILES[key], "mutation_caught": True})
+    return {"tests": len(tests), "tests_mutated": len({record["test"] for record in records}), "mutations": len(records),
+            "caught": sum(record["mutation_caught"] for record in records), "only": only, "records": records,
             "temporary_files_removed": not Path(name).exists()}
 
 
 def main() -> None:
     import poc5_events as trial
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("rehearse", "mutations"))
+    parser.add_argument("command", choices=("rehearse", "mutations", "stress"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--articles", type=int, default=50_000)
+    parser.add_argument("--only", help="mutations: only the tests whose name has this text (a quick check, not evidence)")
     args = parser.parse_args()
     trial.require_no_env_file()
     output = trial.output_directory(args.output)
     with trial.offline(), threadpool_limits(limits=trial.THREADS):
-        result = rehearse(args.articles) if args.command == "rehearse" else mutations()
+        result = {"rehearse": lambda: rehearse(args.articles), "mutations": lambda: mutations(args.only),
+                  "stress": stress}[args.command]()
     output.parent.mkdir(parents=True, exist_ok=True)
     trial.save(output, {**result, "startup": trial.STARTUP})
     print(json.dumps({key: value for key, value in result.items() if key not in ("records", "rules", "verifier_linkage")}))
