@@ -447,11 +447,23 @@ def test_each_fit_is_a_new_python_process_with_the_env_file_forced_away(private,
     assert (private / "runs/b.stderr.txt").read_text(encoding="utf-8") == "boom"
 
 
-def test_a_real_child_process_refuses_an_output_outside_the_private_folder(tmp_path):
-    with pytest.raises(RuntimeError, match="child failed"):
+def test_a_failed_child_leaves_no_log_outside_the_private_folder(tmp_path):
+    with pytest.raises(RuntimeError, match="no log was written"):
         poc3.run_child(tmp_path / "missing-snapshot", tmp_path / "outside", "kmeans-10", poc3.SEEDS[0], "trial")
-    assert "output must be below" in (tmp_path / "outside.stderr.txt").read_text(encoding="utf-8")
-    assert not (tmp_path / "outside").exists()
+    assert not (tmp_path / "outside.stderr.txt").exists() and not (tmp_path / "outside").exists()
+
+
+def test_a_failed_child_keeps_its_log_inside_the_private_folder(private, tmp_path, monkeypatch):
+    monkeypatch.setattr(poc3, "subprocess", SimpleNamespace(
+        run=lambda *_a, **_k: SimpleNamespace(returncode=1, stderr="the child's error")))
+    (private / "runs").mkdir(parents=True)
+    (private / "runs/taken.stderr.txt").write_text("earlier log", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="no log was written"):  # an existing log is never overwritten
+        poc3.run_child(tmp_path / "snap-a", private / "runs/taken", "kmeans-10", poc3.SEEDS[0], "trial")
+    assert (private / "runs/taken.stderr.txt").read_text(encoding="utf-8") == "earlier log"
+    with pytest.raises(RuntimeError, match="details in"):
+        poc3.run_child(tmp_path / "snap-a", private / "runs/new", "kmeans-10", poc3.SEEDS[0], "trial")
+    assert (private / "runs/new.stderr.txt").read_text(encoding="utf-8") == "the child's error"
 
 
 def test_trial_stops_before_any_output_when_the_code_is_not_committed(monkeypatch, tmp_path):

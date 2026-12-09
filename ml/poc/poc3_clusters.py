@@ -179,10 +179,14 @@ def run_child(snapshot: Path, output: Path, method: str, seed: int, purpose: str
     environment = {**os.environ, "NEWS_ENV_FILE": "/nonexistent/x.env"}
     completed = subprocess.run(command, env=environment, capture_output=True, text=True)
     if completed.returncode:
-        error = output.with_name(output.name + ".stderr.txt")
+        message = f"child failed: {method} seed {seed} on {snapshot.name}"
+        try:
+            error = output_directory(output.with_name(output.name + ".stderr.txt"))  # the log obeys the same guard
+        except (ValueError, FileExistsError):
+            raise RuntimeError(f"{message}; no log was written, as its path is not a new private path") from None
         error.parent.mkdir(parents=True, exist_ok=True)
         error.write_text(completed.stderr, encoding="utf-8")
-        raise RuntimeError(f"child failed: {method} seed {seed} on {snapshot.name}; details in {error}")
+        raise RuntimeError(f"{message}; details in {error}")
 
 
 def story_ids(snapshot: Path) -> list[str]:
