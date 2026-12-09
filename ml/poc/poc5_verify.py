@@ -14,6 +14,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import statistics
 import subprocess
 from collections import Counter
@@ -33,6 +34,12 @@ ORDER = [f"{kind}-{cut:.1f}" for cut in sorted(CUTS) for kind in ("linkage", "db
 MAX_GROUP, MIN_SAMPLES = 30, 3
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 FIELDS = ("id", "title", "publisher", "published_at", "date_verified", "normalized_url", "content_hash")
+BASE_COMMIT = "a687574675d31bb9255348bc36f250e6d2a99c62"
+MEASURED_CODE = ("ml/poc/poc5_events.py", "ml/poc/harness.py", "ml/poc/poc3_clusters.py", "ml/src/newsrec/model.py",
+                 "ml/src/newsmlv2/dedup.py", "ml/src/newsrec/data.py", "ml/uv.lock")
+REVIEWED_CODE = ("ml/poc/poc5_verify.py", "ml/poc/poc5_development.py", "ml/poc/poc5_frozen.py",
+                 "ml/tests/newsmlv2/test_poc_events.py")  # the test file must stay last: its tests are counted
+CHECK_FILES = ("mutations.json", "rehearsal.json", "stress.json", "ml-test.log")
 
 
 def sha(path: Path) -> str:
@@ -581,13 +588,108 @@ def mb(value: float) -> str:
     return f"{value / 1e6:,.0f}"
 
 
-def git_blob_sha(commit: str, relative: str) -> str | None:
+def git_file(commit: str, relative: str) -> bytes | None:
     try:
-        blob = subprocess.run(["git", "show", f"{commit}:{relative}"], cwd=ML.parent, capture_output=True,
+        return subprocess.run(["git", "show", f"{commit}:{relative}"], cwd=ML.parent, capture_output=True,
                               check=True, timeout=60).stdout
     except (OSError, subprocess.SubprocessError):
         return None
-    return hashlib.sha256(blob).hexdigest()
+
+
+def git_blob_sha(commit: str, relative: str) -> str | None:
+    blob = git_file(commit, relative)
+    return None if blob is None else hashlib.sha256(blob).hexdigest()
+
+
+def git_changed(base: str, commit: str, paths: tuple[str, ...]) -> list[str] | None:
+    try:
+        done = subprocess.run(["git", "diff", "--name-only", base, commit, "--", *paths], cwd=ML.parent,
+                              capture_output=True, check=True, timeout=60, text=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout.split()
+
+
+def pytest_summary_counts(text: str) -> dict:
+    """The counts on pytest's last summary line, such as `646 passed, 14 skipped, 88 warnings in 66.28s`."""
+    summary = [line for line in text.splitlines() if re.search(r"\d+ (passed|failed|error)", line)][-1]
+    counts = {"passed": 0, "skipped": 0, "failed": 0, "error": 0}
+    for number, word in re.findall(r"(\d+) (passed|skipped|failed|errors?)\b", summary):
+        counts[word.rstrip("s") if word.startswith("error") else word] = int(number)
+    return counts
+
+
+def final_checks(commit: str, root: Path, folder: Path, *, file=git_file, changed=git_changed) -> dict:
+    """Read back the checks run at the final code commit. Every number comes from the saved files or from git."""
+    measured = read(root / "result.json")["measured"]["commit"]
+    if len(commit) != 40 or folder.name != commit[:7]:
+        raise AssertionError("the check files must sit in the folder named for the final commit")
+    for path in MEASURED_CODE:
+        blob = file(commit, path)
+        if blob is None or blob != file(measured, path):
+            raise AssertionError(f"{path} differs from the measured commit")
+    if changed(BASE_COMMIT, commit, ("ml/src", "ml/pyproject.toml", "ml/uv.lock")) != []:
+        raise AssertionError("ml/src or a dependency file differs from main")
+    blobs = {path: file(commit, path) for path in REVIEWED_CODE}
+    if any(blob is None for blob in blobs.values()):
+        raise AssertionError("a reviewed file is missing from the final commit")
+    code = {path: hashlib.sha256(blob).hexdigest() for path, blob in blobs.items()}
+    tests = len(re.findall(r"^def test_", blobs[REVIEWED_CODE[-1]].decode(), flags=re.MULTILINE))
+    earlier_tests = read(root.parent / "mutations.json")["tests"]
+    mutations = read(folder / "mutations.json")
+    if (mutations["only"] is not None or mutations["tests"] != tests or mutations["tests_mutated"] != tests
+            or mutations["caught"] != mutations["mutations"] or len(mutations["records"]) != mutations["mutations"]
+            or not all(record["mutation_caught"] for record in mutations["records"])
+            or not mutations["temporary_files_removed"]):
+        raise AssertionError("the mutation check is not complete")
+    log = pytest_summary_counts((folder / "ml-test.log").read_text(encoding="utf-8"))
+    before = pytest_summary_counts((root.parent / "ml-test.log").read_text(encoding="utf-8"))
+    if log["failed"] or log["error"] or log["skipped"] != before["skipped"] \
+            or log["passed"] - before["passed"] != tests - earlier_tests:
+        raise AssertionError("the test counts do not add up")
+    rehearsal = read(folder / "rehearsal.json")
+    if not (rehearsal["synthetic"] is True and rehearsal["verified"] is True and rehearsal["temporary_files_removed"] is True
+            and rehearsal["articles"] == 50_000 and rehearsal["outcome"] == "selected"):
+        raise AssertionError("the rehearsal did not pass")
+    stress = read(folder / "stress.json")
+    if not (stress["synthetic"] is True and stress["status"] == "ok" and stress["stories"] == stress["bound"] == 20_000
+            and stress["details"]["pieces"] == 1 and stress["details"]["largest_piece"] == 20_000):
+        raise AssertionError("the stress run did not reach the bound")
+    return {"commit": commit, "measured": measured, "code": code, "tests": tests, "tests_measured": earlier_tests,
+            "passed": log["passed"], "skipped": log["skipped"], "passed_measured": before["passed"],
+            "mutations": mutations["mutations"],
+            "rehearsal": {"articles": rehearsal["articles"], "runs_each": rehearsal["runs_each"],
+                          "minutes": rehearsal["elapsed_seconds"] / 60, "load": rehearsal["load_average_before"][0]},
+            "stress": {"stories": stress["stories"], "edges": stress["chain_edges"], "seconds": stress["seconds"],
+                       "peak_bytes": stress["peak_memory_bytes"], "audited": stress["details"]["audited_pairs"],
+                       "load": stress["load_average_before"][0]},
+            "files": {name: sha(folder / name) for name in CHECK_FILES}}
+
+
+def final_rows(final: dict) -> list[str]:
+    rehearsal, stress = final["rehearsal"], final["stress"]
+    return [
+        f"- **Final code commit `{final['commit']}`:** the trial code (`ml/poc/poc5_events.py`, `ml/poc/harness.py`, "
+        f"`ml/poc/poc3_clusters.py`, the three `ml/src` files it reads and `ml/uv.lock`) is byte for byte the same as at the "
+        f"measured commit `{final['measured']}`. `ml/src`, `ml/pyproject.toml` and `ml/uv.lock` have no difference from `main` "
+        f"at `{BASE_COMMIT[:7]}`, so no dependency was added.",
+        "- Code at the final commit: " + "; ".join(f"`{path}` `{value}`" for path, value in final["code"].items()) + ".",
+        f"- **Full ML suite at the final commit** (`NEWS_ENV_FILE=/nonexistent/x.env make -C ml test "
+        f"TEST_ENV=NEWS_ENV_FILE=/nonexistent/x.env`): **{final['passed']:,} passed, {final['skipped']} skipped**, no failure. "
+        f"At the measured commit it was {final['passed_measured']:,} passed and {final['skipped']} skipped. The difference of "
+        f"{final['passed'] - final['passed_measured']} is the new POC.5 tests: {final['tests_measured']} then, {final['tests']} now.",
+        f"- **Mutation check at the final commit:** {final['tests']} tests and {final['mutations']} mutations, all caught. "
+        "Each mutation was run against its own test alone, and that test failed (exactly one failure, no error).",
+        f"- **Rehearsal at the final commit:** {rehearsal['articles']:,} made-up stories, a separate process for every step, "
+        f"{rehearsal['runs_each']} run per step, then the freeze and the independent check. It passed in "
+        f"{rehearsal['minutes']:.1f} min and removed its temporary files. The 1-minute load average before it was "
+        f"{rehearsal['load']:.1f}. Its groups are made up and are not a result.",
+        f"- **Stress run at the final commit:** one made-up piece of {stress['stories']:,} stories (a chain of {stress['edges']:,} "
+        f"candidate pairs, the largest piece the trial accepts) went through exact average linkage in {stress['seconds']:.2f} s "
+        f"and peaked at {stress['peak_bytes'] / 1e9:.2f} GB ({stress['peak_bytes']:,} bytes), with {stress['audited']} pairs "
+        f"checked against production's guard. The 1-minute load average before it was {stress['load']:.1f}.",
+        "- Final check files: " + "; ".join(f"`{name}` `{value}`" for name, value in final["files"].items()) + ".",
+    ]
 
 
 def piece_stats(n: int, scan: dict, cut: float) -> dict:
@@ -720,6 +822,8 @@ def public_rows(report: dict, result: dict, root: Path) -> list[str]:
                          f"than 48 h apart, {lost['blocked_by_guard']:,} blocked by the guard, {lost['excluded_story']:,} with an "
                          f"excluded story and {lost['allowed_but_kept_apart']:,} allowed but kept apart.")
     lines += hash_lines(report, result, root)
+    if report.get("final"):
+        lines += final_rows(report["final"])
     return lines
 
 
@@ -766,6 +870,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--snapshot", type=Path, default=ML / "artifacts/recommender/poc-20261207T171019Z")
     parser.add_argument("--roadmap", action="store_true", help="also check that every generated results row is in the roadmap")
+    parser.add_argument("--final", help="the final code commit (full SHA or a name git resolves); its checks are read back from "
+                                        "ml/artifacts/poc/poc-5/<first 7 characters>/")
     args = parser.parse_args()
     if os.environ.get("NEWS_ENV_FILE") != "/nonexistent/x.env":
         raise RuntimeError("set NEWS_ENV_FILE=/nonexistent/x.env")
@@ -775,6 +881,10 @@ def main() -> None:
         raise ValueError("only a private POC.5 folder is allowed")
     report = recalculate(root, args.snapshot, pinned="8a32304d5d9b7d404468aff717168643be4afb0af0821314beb8498649e6efe1",
                          expected_runs=3)
+    if args.final:
+        full = subprocess.run(["git", "rev-parse", "--verify", f"{args.final}^{{commit}}"], cwd=ML.parent,
+                              capture_output=True, check=True, text=True, timeout=60).stdout.strip()
+        report["final"] = final_checks(full, root, allowed / full[:7])
     report["public_rows"] = public_rows(report, read(root / "result.json"), root)
     if args.roadmap:
         roadmap = (ML.parent / "docs/project/roadmap.md").read_text(encoding="utf-8")

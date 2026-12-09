@@ -989,7 +989,7 @@ def test_frozen_loader_command_prints_counts_only_and_refuses_other_folders_and_
 
 # --- the independent check --------------------------------------------------------------------------
 
-def test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidence(trial_run):
+def test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidence(trial_run, tmp_path):
     snapshot, out, result, _ = trial_run
     report = verify.recalculate(out, snapshot)
     assert report["verified"] and report["selected"] == result["selection"]["selected"]
@@ -1015,6 +1015,10 @@ def test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidenc
     assert [row.split(" | ")[0] for row in rows[header + 2:header + 9]] == [f"| {rule}" for rule in ("today", *poc5.ARMS)]
     lost = [row for row in rows if row.startswith("- **Today's grouped pairs not kept by linkage-")]
     assert len(lost) == 3 and all("allowed but kept apart" in row for row in lost)
+    fake_root, fake_folder = fake_evidence(tmp_path / "evidence")
+    after["final"] = verify.final_checks(FINAL, fake_root, fake_folder, file=fake_file(), changed=no_change)
+    with_final = verify.public_rows(after, read_json(out / "result.json"), out)
+    assert with_final[:len(rows)] == rows and with_final[len(rows):] == verify.final_rows(after["final"])
 
 
 def test_verifier_rejects_changed_numbers_hashes_groups_pairs_and_selection(trial_run, tmp_path):
@@ -1157,3 +1161,101 @@ def test_verifier_refuses_other_folders_and_an_existing_env_file(tmp_path, monke
     monkeypatch.setenv("NEWS_ENV_FILE", "/dev/null")
     with pytest.raises(RuntimeError, match="NEWS_ENV_FILE"):
         verify.main()
+
+
+# --- the final checks the verifier reads back ---------------------------------------------------------
+
+FINAL = "f" * 40
+
+
+def fake_evidence(base, *, tests=62):
+    root = base / "aaaaaaa/trial"
+    root.mkdir(parents=True)
+    root.joinpath("result.json").write_text(json.dumps({"measured": {"commit": "a" * 40}}))
+    root.parent.joinpath("mutations.json").write_text(json.dumps({"tests": 46}))
+    root.parent.joinpath("ml-test.log").write_text("5 passed in 1s\n630 passed, 14 skipped, 88 warnings in 66.28s (0:01:06)\n")
+    folder = base / FINAL[:7]
+    folder.mkdir()
+    records = [{"test": f"test_{n}", "variant": 1, "file": "poc/x.py", "mutation_caught": True} for n in range(90)]
+    documents = {
+        "mutations.json": {"tests": tests, "tests_mutated": tests, "mutations": 90, "caught": 90, "only": None,
+                           "records": records, "temporary_files_removed": True},
+        "rehearsal.json": {"synthetic": True, "verified": True, "temporary_files_removed": True, "articles": 50_000,
+                           "outcome": "selected", "runs_each": 1, "elapsed_seconds": 660.0, "load_average_before": [3.2, 4.0, 4.1]},
+        "stress.json": {"synthetic": True, "status": "ok", "stories": 20_000, "bound": 20_000, "chain_edges": 19_999,
+                        "seconds": 6.35, "peak_memory_bytes": 3_683_565_568, "load_average_before": [4.0, 5.0, 4.2],
+                        "details": {"pieces": 1, "largest_piece": 20_000, "audited_pairs": 64}},
+    }
+    for name, document in documents.items():
+        folder.joinpath(name).write_text(json.dumps(document))
+    folder.joinpath("ml-test.log").write_text(f"{630 + tests - 46} passed, 14 skipped, 90 warnings in 70.01s (0:01:10)\n")
+    return root, folder
+
+
+def fake_file(*, tests=62, differs=None, missing=None):
+    def file(commit, path):
+        if path == missing:
+            return None
+        if path == verify.REVIEWED_CODE[-1]:
+            return "".join(f"def test_{n}():\n    pass\n" for n in range(tests)).encode()
+        return f"{path} {'changed' if path == differs and commit == FINAL else 'same'}".encode()
+    return file
+
+
+def no_change(*_args):
+    return []
+
+
+def test_verifier_reads_the_pytest_summary_counts():
+    assert verify.pytest_summary_counts("1 passed in 1s\n630 passed, 14 skipped, 88 warnings in 66.28s (0:01:06)\n") == {
+        "passed": 630, "skipped": 14, "failed": 0, "error": 0}
+    assert verify.pytest_summary_counts("== 3 failed, 640 passed, 2 skipped, 2 errors in 70s ==") == {
+        "passed": 640, "skipped": 2, "failed": 3, "error": 2}
+
+
+def test_verifier_reads_back_the_final_checks_from_saved_files_and_git(tmp_path):
+    root, folder = fake_evidence(tmp_path)
+    final = verify.final_checks(FINAL, root, folder, file=fake_file(), changed=no_change)
+    assert (final["tests"], final["tests_measured"], final["passed"], final["passed_measured"], final["mutations"]) == (
+        62, 46, 646, 630, 90)
+    reviewed = verify.REVIEWED_CODE[0]
+    assert final["code"][reviewed] == hashlib.sha256(f"{reviewed} same".encode()).hexdigest()
+    assert final["files"]["ml-test.log"] == poc5.digest(folder / "ml-test.log")
+    rows = "\n".join(verify.final_rows(final))
+    for expected in ("**646 passed, 14 skipped**", "The difference of 16 is the new POC.5 tests: 46 then, 62 now",
+                     "62 tests and 90 mutations, all caught", "in 11.0 min", "load average before it was 3.2",
+                     "in 6.35 s and peaked at 3.68 GB (3,683,565,568 bytes)", "chain of 19,999 candidate pairs",
+                     "load average before it was 4.0", f"`{FINAL}`", "`a687574`"):
+        assert expected in rows
+
+
+def test_verifier_refuses_final_checks_that_do_not_add_up(tmp_path):
+    def refused(name, match, change=lambda folder: None, *, commit=FINAL, file=None, changed=no_change):
+        root, folder = fake_evidence(tmp_path / name)
+        change(folder)
+        with pytest.raises(AssertionError, match=match):
+            verify.final_checks(commit, root, folder, file=file or fake_file(), changed=changed)
+
+    def edit(name, **changes):
+        return lambda folder: edit_json(folder / name, lambda document: document.update(changes))
+
+    def log(text):
+        return lambda folder: (folder / "ml-test.log").write_text(text)
+
+    refused("folder", "folder named for the final commit", commit="e" * 40)
+    refused("short", "folder named for the final commit", commit=FINAL[:7])
+    refused("trial-code", "differs from the measured commit", file=fake_file(differs="ml/poc/harness.py"))
+    refused("src", "differs from main", changed=lambda *_args: ["ml/src/newsrec/model.py"])
+    refused("git", "differs from main", changed=lambda *_args: None)
+    refused("missing", "missing from the final commit", file=fake_file(missing="ml/poc/poc5_frozen.py"))
+    refused("only", "mutation check is not complete", edit("mutations.json", only="frozen"))
+    refused("tests-mutated", "mutation check is not complete", edit("mutations.json", tests_mutated=61))
+    refused("caught", "mutation check is not complete", edit("mutations.json", caught=89))
+    refused("not-caught", "mutation check is not complete", lambda folder: edit_json(
+        folder / "mutations.json", lambda document: document["records"][3].update(mutation_caught=False)))
+    refused("failed", "test counts do not add up", log("1 failed, 646 passed, 14 skipped in 70s\n"))
+    refused("error", "test counts do not add up", log("646 passed, 14 skipped, 1 error in 70s\n"))
+    refused("skipped", "test counts do not add up", log("646 passed, 13 skipped in 70s\n"))
+    refused("passed", "test counts do not add up", log("645 passed, 14 skipped in 70s\n"))
+    refused("rehearsal", "rehearsal did not pass", edit("rehearsal.json", verified=False))
+    refused("stress", "did not reach the bound", edit("stress.json", status="refused"))
