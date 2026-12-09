@@ -15,6 +15,7 @@ import json
 import math
 import os
 import statistics
+import subprocess
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -433,7 +434,10 @@ def recalculate(root: Path, snapshot: Path, *, pinned: str | None = None, linkag
         raise AssertionError("today's saved groups differ from the independent production-rule calculation")
     today_rep = rep_of(stories["ids"], own_today)
     report = {"pairs": {**scan["counts"], "edges_at_cut": edges, "candidate_sha256": population},
-              "exclusions": exclusions, "rules": {}}
+              "exclusions": exclusions, "rules": {}, "stories": stories["n"], "publishers": stories["publishers"],
+              "snapshot": str(snapshot)}
+    expect("stories", stories["n"], inputs["stories"])
+    expect("publishers", stories["publishers"], inputs["publishers"])
     today = {**metrics_of(today_rep, stories), "forbidden": forbidden_counts(today_rep, stories),
              "groups_sha256": list_sha(own_today), "funnel": scan["funnel"]}
     expect("today", {key: today[key] for key in ("groups", "grouped_stories", "largest_group", "groups_with_3_publishers",
@@ -470,12 +474,17 @@ def recalculate(root: Path, snapshot: Path, *, pinned: str | None = None, linkag
             if not np.array_equal(expected, rep):
                 raise AssertionError(f"{name}: the saved groups differ from an independent DBSCAN")
             entry["independent_dbscan_equal"] = True
-        elif linkage_checks:
-            entry["linkage_properties"] = linkage_properties(rep, cut, matrix, stories, scan)
-            properties = entry["linkage_properties"]
-            if (not properties["groups_inside_one_piece"] or properties["groups_with_a_forbidden_pair"]
-                    or properties["groups_above_the_distance_cut"] or properties["mergeable_group_pairs"]):
-                raise AssertionError(f"{name}: the saved groups break average linkage's own properties")
+            entry["details"] = dbscan_stats(stories["n"], scan, cut, rep)
+        else:
+            entry["details"] = piece_stats(stories["n"], scan, cut)
+            if linkage_checks:
+                entry["linkage_properties"] = linkage_properties(rep, cut, matrix, stories, scan)
+                properties = entry["linkage_properties"]
+                if (not properties["groups_inside_one_piece"] or properties["groups_with_a_forbidden_pair"]
+                        or properties["groups_above_the_distance_cut"] or properties["mergeable_group_pairs"]):
+                    raise AssertionError(f"{name}: the saved groups break average linkage's own properties")
+        for key, value in entry["details"].items():
+            expect(f"{name}.details.{key}", value, saved_entry["details"][key])
         for key in ("groups", "grouped_stories", "largest_group", "groups_with_3_publishers", "size_table", "forbidden",
                     "groups_sha256", "identical_runs", "ratio_to_today", "kept_from_today", "seconds", "peak_memory_bytes",
                     "peak_memory_before_bytes", "seconds_with_pair_build_median"):
@@ -542,9 +551,49 @@ def mb(value: float) -> str:
     return f"{value / 1e6:,.0f}"
 
 
-def public_rows(report: dict, result: dict) -> list[str]:
-    """The numbers-only rows that the roadmap's public results quote, one rule per line."""
-    lines = []
+def git_blob_sha(commit: str, relative: str) -> str | None:
+    try:
+        blob = subprocess.run(["git", "show", f"{commit}:{relative}"], cwd=ML.parent, capture_output=True,
+                              check=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return hashlib.sha256(blob).hexdigest()
+
+
+def piece_stats(n: int, scan: dict, cut: float) -> dict:
+    """Connected pieces of the candidate graph at a cut: stories linked by pairs at or above it."""
+    keep = scan["sim"].astype(np.float64) >= cut
+    parent = list(range(n))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    for a, b in zip(scan["i"][keep].tolist(), scan["j"][keep].tolist(), strict=True):
+        parent[find(a)] = find(b)
+    sizes = Counter(find(story) for story in set(scan["i"][keep].tolist()) | set(scan["j"][keep].tolist()))
+    pieces = [size for size in sizes.values() if size >= 2]
+    return {"edges": int(keep.sum()), "pieces": len(pieces), "stories_in_pieces": sum(pieces),
+            "largest_piece": max(pieces, default=1)}
+
+
+def dbscan_stats(n: int, scan: dict, cut: float, rep: np.ndarray) -> dict:
+    keep = scan["sim"].astype(np.float64) >= cut
+    degree = np.bincount(np.concatenate([scan["i"][keep], scan["j"][keep]]), minlength=n) + 1
+    sizes = np.bincount(rep, minlength=n)
+    return {"edges": int(keep.sum()), "core_stories": int((degree >= MIN_SAMPLES).sum()),
+            "noise_stories": int((sizes[rep] == 1).sum()), "clusters": int((sizes >= 2).sum())}
+
+
+def public_rows(report: dict, result: dict, root: Path) -> list[str]:
+    """Every number and full hash that the roadmap quotes, one line each, from the independent calculation."""
+    lines = [
+        "| Rule | Groups | Stories in groups of two or more | Largest group | Groups with 3 or more publishers | "
+        "Grouped-story ratio | Run time, s (median, range) | Peak memory, MB (median, range) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
     for name, entry in report["rules"].items():
         saved = result["today"] if name == "today" else result["arms"][name]
         if entry.get("status", "ok") != "ok":
@@ -553,8 +602,117 @@ def public_rows(report: dict, result: dict) -> list[str]:
         ratio = "1.0000" if name == "today" else f"{entry['ratio_to_today']:.4f}"
         seconds, memory = saved["seconds"], saved["peak_memory_bytes"]
         lines.append(f"| {name} | {entry['groups']:,} | {entry['grouped_stories']:,} | {entry['largest_group']:,} | "
-                     f"{entry['groups_with_3_publishers']:,} | {ratio} | {seconds['median']:.1f} ({seconds['min']:.1f}–{seconds['max']:.1f}) | "
+                     f"{entry['groups_with_3_publishers']:,} | {ratio} | {seconds['median']:.2f} "
+                     f"({seconds['min']:.2f}–{seconds['max']:.2f}) | "
                      f"{mb(memory['median'])} ({mb(memory['min'])}–{mb(memory['max'])}) |")
+    lines += [
+        "| Rule | Groups holding a forbidden pair | Forbidden pairs inside groups | Today's grouped pairs kept together | "
+        "Today's grouped stories still grouped | Today's groups kept whole |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for name, entry in report["rules"].items():
+        if entry.get("status", "ok") != "ok":
+            continue
+        kept = entry.get("kept_from_today")
+        cells = ("-", "-", "-") if kept is None else (
+            f"{kept['pairs_kept_together']:,} of {kept['today_pairs']:,}",
+            f"{kept['stories_still_grouped']:,} of {kept['today_grouped_stories']:,}",
+            f"{kept['groups_kept_whole']:,} of {kept['today_groups']:,}")
+        forbidden_ = entry["forbidden"]
+        lines.append(f"| {name} | {forbidden_['groups_with_forbidden_pair']:,} | {forbidden_['forbidden_pairs']:,} | "
+                     f"{cells[0]} | {cells[1]} | {cells[2]} |")
+    lines += ["| Rule | Candidate pairs at the cut | Pieces | Stories in pieces | Largest piece |", "| --- | --- | --- | --- | --- |"]
+    for name, entry in report["rules"].items():
+        if name.startswith("linkage") and entry.get("details"):
+            details = entry["details"]
+            lines.append(f"| {name} | {details['edges']:,} | {details['pieces']:,} | {details['stories_in_pieces']:,} | "
+                         f"{details['largest_piece']:,} |")
+    lines += ["| Rule | Candidate pairs at the cut | Clusters | Core stories | Stories left alone as noise |",
+              "| --- | --- | --- | --- | --- |"]
+    for name, entry in report["rules"].items():
+        if name.startswith("dbscan") and entry.get("details"):
+            details = entry["details"]
+            lines.append(f"| {name} | {details['edges']:,} | {details['clusters']:,} | {details['core_stories']:,} | "
+                         f"{details['noise_stories']:,} |")
+    stories, ex, pairs, today = report["stories"], report["exclusions"], report["pairs"], report["rules"]["today"]["funnel"]
+    cuts = pairs["edges_at_cut"]
+    lines += [
+        f"- **Stories and exclusions:** {stories:,} stories from {report['publishers']:,} publishers. {ex['total']:,} stay alone in "
+        f"every new rule: {ex['featureless_only']:,} without features, {ex['unverified_date_only']:,} without a verified date, "
+        f"{ex['both']:,} with both problems.",
+        f"- **Candidate pairs:** {pairs['raw_pairs']:,} pairs with cosine 0.5 or more. {pairs['dropped_ineligible']:,} dropped for an "
+        f"excluded story, {pairs['dropped_outside_window']:,} for being more than 48 h apart and {pairs['dropped_by_guard']:,} by "
+        f"the recurring-post guard. {pairs['candidate_pairs']:,} candidate pairs remain. Candidate pairs at each cut: "
+        f"{cuts['0.7']:,} at 0.7, {cuts['0.6']:,} at 0.6 and {cuts['0.5']:,} at 0.5.",
+        f"- **Today's rule on the same stories:** {today['pairs_at_or_above_cut']:,} pairs at 0.90 or more. "
+        f"{today['blocked_by_guard']:,} are blocked by the guard, {today['blocked_by_title_words']:,} by the title-word test, "
+        f"and {today['passing']:,} are merged by similarity.",
+    ]
+    chosen = report["selected"]
+    ineligible = [f"{name} (largest group {entry['largest_group']:,})" for name, entry in report["rules"].items()
+                  if name not in ("today", chosen) and entry.get("status", "ok") == "ok" and entry["largest_group"] > MAX_GROUP]
+    lines.append(f"- **Selection:** {chosen or 'none'}; " + (f"the rules over {MAX_GROUP} stories are not eligible: "
+                                                            f"{', '.join(ineligible)}." if ineligible else "every rule was eligible."))
+    if "frozen" in report:
+        frozen_ = report["frozen"]
+        lines.append(f"- **Frozen for Trial B ({frozen_['rule']}):** {frozen_['candidate_pairs']:,} candidate pairs; "
+                     f"{frozen_['cogrouped_pairs']:,} pairs share a group, {frozen_['cogrouped_below_floor']:,} of them below cosine 0.5; "
+                     f"{frozen_['separated_pairs']:,} candidate pairs were compared and kept apart.")
+    pair_seconds, pair_memory = result["pairs"]["seconds"], result["pairs"]["peak_memory_bytes"]
+    lines.append(f"- **Shared pair build:** {pair_seconds['median']:.2f} s (range {pair_seconds['min']:.2f}–{pair_seconds['max']:.2f}); "
+                 f"peak memory {mb(pair_memory['median'])} MB (range {mb(pair_memory['min'])}–{mb(pair_memory['max'])}).")
+    lines.append("- **Today's rule:** the saved `groups.json`, the 3 runs of production `story_groups` and the independent rebuild of "
+                 "the rule give the same groups.")
+    arms = report["rules"]
+    with_build = {name: arms[name]["seconds_with_pair_build_median"] for name in ARMS if name.startswith("linkage")}
+    lines.append(f"- **Average linkage with the pair build:** {with_build['linkage-0.7']:.2f} s at cut 0.7, "
+                 f"{with_build['linkage-0.6']:.2f} s at 0.6 and {with_build['linkage-0.5']:.2f} s at 0.5 "
+                 "(the median pair build plus the median rule time).")
+    if all(arms[name].get("independent_dbscan_equal") for name in ARMS if name.startswith("dbscan")):
+        lines.append("- **Independent DBSCAN check:** the independent code gives the same groups as all 3 DBSCAN rules.")
+    checked = {name: arms[name]["linkage_properties"]["adjacent_group_pairs_checked"] for name in ARMS
+               if name.startswith("linkage") and "linkage_properties" in arms[name]}
+    if len(checked) == 3:
+        lines.append(f"- **Independent average-linkage check:** it checked {checked['linkage-0.7']:,} neighbouring group pairs at cut 0.7, "
+                     f"{checked['linkage-0.6']:,} at 0.6 and {checked['linkage-0.5']:,} at 0.5. None could still merge, no group holds a "
+                     "forbidden pair, and no group's mean distance is above 1 minus the cut.")
+    lines += hash_lines(report, result, root)
+    return lines
+
+
+def hash_lines(report: dict, result: dict, root: Path) -> list[str]:
+    """Full SHA-256 values, recalculated here from the saved files or from the measured commit."""
+    lines = []
+    commit = result["measured"]["commit"]
+    code = [("ml/poc/poc5_events.py", "poc/poc5_events.py"), ("ml/poc/harness.py", "poc/harness.py"),
+            ("ml/poc/poc3_clusters.py", "poc/poc3_clusters.py"), ("ml/src/newsrec/model.py", "src/newsrec/model.py"),
+            ("ml/src/newsmlv2/dedup.py", "src/newsmlv2/dedup.py"), ("ml/src/newsrec/data.py", "src/newsrec/data.py")]
+    found = [(path, git_blob_sha(commit, path), saved) for path, saved in code]
+    lock = git_blob_sha(commit, "ml/uv.lock")
+    if all(value for _, value, _ in found) and lock:
+        for path, value, saved in found:
+            expect(f"code hash {path}", value, result["startup"]["code_sha256"][saved])
+        expect("lock hash", lock, result["startup"]["uv_lock_sha256"])
+        lines.append("- Code at the measured commit: " + "; ".join(f"`{path}` `{value}`" for path, value, _ in found)
+                     + f"; `ml/uv.lock` `{lock}`.")
+    inputs, pairs = result["inputs"], report["pairs"]
+    lines.append(f"- Inputs: saved `groups.json` `{sha(Path(report['snapshot']) / 'groups.json')}`; grouping matrix (hash of its "
+                 f"shape, indptr, indices and data) `{inputs['matrix_sha256']}`; candidate pairs (hash of the three arrays) "
+                 f"`{pairs['candidate_sha256']}`.")
+    lines.append("- Group lists (SHA-256 of the JSON list of group IDs): " + "; ".join(
+        f"{name} `{entry['groups_sha256']}`" for name, entry in report["rules"].items() if entry.get("status", "ok") == "ok") + ".")
+    frozen = root / "frozen"
+    if frozen.exists():
+        manifest = read(frozen / "frozen.json")
+        lines.append(f"- Frozen for Trial B: assignments `{manifest['groups_sha256']}`; candidate pairs `{manifest['candidate_sha256']}`; "
+                     f"co-grouped pairs `{manifest['cogrouped_sha256']}`; compared-but-separated pairs `{manifest['separated_sha256']}`; "
+                     f"`frozen.json` `{sha(frozen / 'frozen.json')}`.")
+        lines.append("- Frozen files: " + "; ".join(f"`{name}` `{sha(frozen / name)}`" for name in sorted(manifest["files"])) + ".")
+    lines.append(f"- Results: `result.json` `{sha(root / 'result.json')}`; `selection.json` `{sha(root / 'selection.json')}`; "
+                 f"`inputs/inputs.json` `{sha(root / 'inputs/inputs.json')}`.")
+    checks = [(name, root.parent / name) for name in ("mutations.json", "rehearsal.json", "ml-test.log")]
+    if all(path.is_file() for _, path in checks):
+        lines.append("- Checks: " + "; ".join(f"`{name}` `{sha(path)}`" for name, path in checks) + ".")
     return lines
 
 
@@ -574,11 +732,12 @@ def main() -> None:
         raise ValueError("only a private POC.5 folder is allowed")
     report = recalculate(root, args.snapshot, pinned="8a32304d5d9b7d404468aff717168643be4afb0af0821314beb8498649e6efe1",
                          expected_runs=3)
-    report["public_rows"] = public_rows(report, read(root / "result.json"))
+    report["public_rows"] = public_rows(report, read(root / "result.json"), root)
     if args.roadmap:
         roadmap = (ML.parent / "docs/project/roadmap.md").read_text(encoding="utf-8")
-        if any(line not in roadmap for line in report["public_rows"]):
-            raise AssertionError("a public result row differs from the independent calculation")
+        missing = [line for line in report["public_rows"] if line not in roadmap]
+        if missing:
+            raise AssertionError(f"{len(missing)} public result lines differ from the independent calculation")
         report["public_rows_verified"] = True
     output = args.output.resolve()
     if not output.is_relative_to(root) or output == root:

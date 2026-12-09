@@ -697,10 +697,13 @@ def test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidenc
     assert all(report["rules"][arm]["linkage_properties"]["adjacent_group_pairs_checked"] >= 0
                for arm in poc5.ARMS if arm.startswith("linkage"))
     poc5.freeze(out, snapshot, expected_sha256=None)
-    frozen = verify.recalculate(out, snapshot)["frozen"]
-    assert frozen["rule"] == result["selection"]["selected"] and frozen["cogrouped_pairs"] > 0
-    rows = verify.public_rows(report, read_json(out / "result.json"))
-    assert len(rows) == 7 and rows[0].startswith("| today |")
+    after = verify.recalculate(out, snapshot)
+    assert after["frozen"]["rule"] == result["selection"]["selected"] and after["frozen"]["cogrouped_pairs"] > 0
+    rows = verify.public_rows(after, read_json(out / "result.json"), out)
+    assert rows[0].startswith("| Rule | Groups |") and sum(row.startswith("| today |") for row in rows) == 2
+    assert sum(row.startswith("| linkage-") for row in rows) == 9 and sum(row.startswith("| dbscan-") for row in rows) == 9
+    assert any(row.startswith("- **Selection:** ") for row in rows) and any(row.startswith("- **Frozen for Trial B") for row in rows)
+    assert any(poc5.digest(out / "result.json") in row for row in rows)
 
 
 def test_verifier_rejects_changed_numbers_hashes_groups_pairs_and_selection(trial_run, tmp_path):
