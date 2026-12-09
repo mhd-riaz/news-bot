@@ -3,8 +3,9 @@
 From ml/, with NEWS_ENV_FILE set to a file that does not exist:
   NEWS_ENV_FILE=/nonexistent/x.env uv run --no-sync python poc/poc3_clusters.py trial \\
       artifacts/recommender/<snapshot> ... --output artifacts/poc/poc-3/<commit>
-It reads saved snapshots only: vectors, training masks and story IDs. It never touches the news
-database, labels or article text, and every output stays private under ml/artifacts/.
+It reads saved snapshots only: vectors, training masks and story IDs. The documents file that holds the
+IDs also holds article text; it is parsed in memory and only the IDs are kept. It never touches the news
+database or labels, and every output stays private under ml/artifacts/.
 """
 
 from __future__ import annotations
@@ -185,6 +186,7 @@ def run_child(snapshot: Path, output: Path, method: str, seed: int, purpose: str
 
 
 def story_ids(snapshot: Path) -> list[str]:
+    """Story IDs in row order. The documents file also holds article text: it is parsed and dropped."""
     return [row["id"] for row in documents(snapshot)]  # checks the snapshot's digest, count and unique IDs
 
 
@@ -365,6 +367,8 @@ def aggregate(source: Path, snapshots: list[Path], *, rebuild_pair: tuple[str, s
             raise ValueError(f"{snapshot.name} is not the snapshot POC.0 recorded")
         ids[snapshot.name] = story_ids(snapshot)
         saved[snapshot.name] = np.load(snapshot / "assignments.npy", allow_pickle=False)
+        if len(ids[snapshot.name]) != len(vectors) or saved[snapshot.name].shape != (len(vectors),):
+            raise ValueError(f"{snapshot.name}: story IDs, vectors and saved groups need one row per story")
         samples = {"all": silhouette_positions(len(vectors)),
                    "train": np.flatnonzero(train)[silhouette_positions(int(train.sum()))]}
         methods = {}
@@ -448,8 +452,9 @@ def score_bar(report: dict) -> dict:
     A missing number is never a pass, and larger n_init values are reported but never swapped in."""
     snapshots = report["snapshots"]
     rebuild_methods = (report.get("rebuild") or {}).get("methods", {})
-    complete = all(cell["seeds"] == list(SEEDS) and cell["runs"] == len(SEEDS)
-                   for snapshot in snapshots.values() for cell in snapshot["methods"].values())
+    complete = len(snapshots) == len(SNAPSHOTS) and all(
+        cell["seeds"] == list(SEEDS) and cell["runs"] == len(SEEDS)
+        for snapshot in snapshots.values() for cell in snapshot["methods"].values())
     table = {}
     for method in CANDIDATES:
         cells = {name: snapshot["methods"] for name, snapshot in snapshots.items()}
@@ -471,7 +476,8 @@ def score_bar(report: dict) -> dict:
                      "met": all(m is not None and t is not None and m <= t for m, t in wcss_means.values())},
             "silhouette": {"method_and_today_means": silhouette_means,
                            "bar": f"at most {SILHOUETTE_MARGIN} below today's",
-                           "met": all(m is not None and t is not None and t - m <= SILHOUETTE_MARGIN
+                           "met": all(m is not None and t is not None
+                                      and round(t - m, 12) <= SILHOUETTE_MARGIN  # float noise must not flip an exact drop
                                       for m, t in silhouette_means.values())},
             "fit_seconds": {"slowest_per_snapshot": fit, "bar": MAX_FIT_SECONDS,
                             "met": all(at_most(v, MAX_FIT_SECONDS) for v in fit.values())},
@@ -484,7 +490,7 @@ def score_bar(report: dict) -> dict:
     judged = next((method for method in CANDIDATES if table[method]["seed_ari"]["met"]), None)
     failed = [] if judged is None else [name for name, check in table[judged].items() if not check["met"]]
     if not complete:
-        failed.append("incomplete: every snapshot and method needs all 10 seeds")
+        failed.append("incomplete: every one of the three snapshots and methods needs all 10 seeds")
     met = judged is not None and not failed
     return {
         "verdict": "met" if met else "not met", "judged_setting": judged, "failed_bars": failed,

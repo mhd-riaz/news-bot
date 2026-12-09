@@ -234,6 +234,11 @@ def test_old_and_new_read_the_same_saved_inputs(private, tmp_path):
     for key in ("neural_sha256", "train_sha256", "fit_stories", "articles", "threads", "commit"):
         assert old[key] == new[key]
     assert old["neural_sha256"] == digest(path / "neural.npy") and old["threads"] == 4
+    recorded = [pool["num_threads"] for pool in old["thread_pools"] + new["thread_pools"]]
+    assert all(count <= 4 for count in recorded)
+    unlimited = max((pool["num_threads"] for pool in poc3.threadpool_info()), default=0)
+    if unlimited > 4:  # on a machine with more cores the limit must really have been applied
+        assert max(recorded) <= 4 < unlimited
     assert old["parameters"]["n_init"] == 5 and new["parameters"]["n_init"] == 10
     assert (new["purpose"], new["seed"]) == ("reproduction", poc3.SEEDS[0])
     with pytest.raises(FileExistsError):
@@ -271,10 +276,10 @@ def edit(report, method, snapshot_name, **changes):
 def test_the_bar_is_met_only_when_every_part_passes_at_the_edges():
     result = poc3.score_bar(passing_report())
     assert (result["verdict"], result["judged_setting"], result["failed_bars"]) == ("met", "kmeans-10", [])
-    edge = passing_report()  # every number on its bar, or just inside it for the silhouette margin
+    edge = passing_report()  # every number exactly on its bar; 0.5 - 0.498 is 0.0020000000000000018 in floats
     for name in ("a", "b", "c"):
         edit(edge, "kmeans-10", name, seed_ari={"mean": 0.80}, wcss_all={"mean": 100.0},
-             silhouette_all={"mean": 0.4981}, fit_seconds={"max": 5.0})
+             silhouette_all={"mean": 0.498}, fit_seconds={"max": 5.0})
         edge["snapshots"][name]["methods"][poc3.TODAY]["silhouette_all"] = {"mean": 0.5}
     edge["rebuild"]["methods"]["kmeans-10"] = {"ari": {"mean": 0.80}, "share_changed": {"mean": 0.10}}
     assert poc3.score_bar(edge)["verdict"] == "met"
@@ -323,6 +328,15 @@ def test_the_smallest_setting_reaching_the_seed_bar_everywhere_is_judged():
     incomplete = passing_report()
     edit(incomplete, "kmeans-10", "a", seeds=list(poc3.SEEDS[:9]), runs=9)
     assert poc3.score_bar(incomplete)["verdict"] == "not met"
+
+
+def test_a_verdict_needs_all_three_snapshots():
+    report = passing_report()
+    for kept in (0, 1, 2):
+        short = {**report, "snapshots": dict(list(report["snapshots"].items())[:kept])}
+        result = poc3.score_bar(short)
+        assert result["verdict"] == "not met", kept
+        assert any(item.startswith("incomplete") for item in result["failed_bars"]), kept
 
 
 def test_trial_runs_every_fit_in_turn_and_scores_without_touching_the_database(private, tmp_path, monkeypatch):
@@ -399,6 +413,55 @@ def test_a_reproduction_that_differs_is_reported_and_decides_nothing(private, tm
     assert not again["reproduction"]["snap-a"]["equals_saved_assignments"]
     assert again["reproduction"]["snap-b"]["equals_saved_assignments"]
     assert again["bar"] == result["bar"]  # the owner allowed this check for reproduction only
+
+
+def test_story_ids_vectors_and_saved_groups_must_line_up(tmp_path):
+    short = snapshot(tmp_path, "snap-a", blobs(), [f"s{n}" for n in range(319)])  # one ID too few
+    with pytest.raises(ValueError, match="one row per story"):
+        poc3.aggregate(tmp_path / "no-runs", [short])
+    other = snapshot(tmp_path, "snap-b", blobs())
+    np.save(other / "assignments.npy", np.zeros(10, dtype=np.int32))  # saved groups for too few stories
+    with pytest.raises(ValueError, match="one row per story"):
+        poc3.aggregate(tmp_path / "no-runs", [other])
+
+
+def test_each_fit_is_a_new_python_process_with_the_env_file_forced_away(private, tmp_path, monkeypatch):
+    seen = {}
+
+    def fake_run(command, **kwargs):
+        seen.update(command=command, **kwargs)
+        return SimpleNamespace(returncode=0, stderr="")
+
+    monkeypatch.setattr(poc3, "subprocess", SimpleNamespace(run=fake_run))
+    monkeypatch.setenv("NEWS_ENV_FILE", str(tmp_path / "parent-value.env"))  # the child must not inherit it
+    poc3.run_child(tmp_path / "snap-a", private / "runs/a", "kmeans-10", poc3.SEEDS[0], "trial")
+    command = seen["command"]
+    assert command[:3] == [sys.executable, str(poc3.HERE), "run"]
+    assert command[command.index("--method") + 1] == "kmeans-10"
+    assert command[command.index("--seed") + 1] == str(poc3.SEEDS[0])
+    assert seen["env"]["NEWS_ENV_FILE"] == "/nonexistent/x.env" and not seen.get("shell")
+    monkeypatch.setattr(poc3, "subprocess", SimpleNamespace(
+        run=lambda *_a, **_k: SimpleNamespace(returncode=1, stderr="boom")))
+    with pytest.raises(RuntimeError, match="child failed"):
+        poc3.run_child(tmp_path / "snap-a", private / "runs/b", "kmeans-10", poc3.SEEDS[0], "trial")
+    assert (private / "runs/b.stderr.txt").read_text(encoding="utf-8") == "boom"
+
+
+def test_a_real_child_process_refuses_an_output_outside_the_private_folder(tmp_path):
+    with pytest.raises(RuntimeError, match="child failed"):
+        poc3.run_child(tmp_path / "missing-snapshot", tmp_path / "outside", "kmeans-10", poc3.SEEDS[0], "trial")
+    assert "output must be below" in (tmp_path / "outside.stderr.txt").read_text(encoding="utf-8")
+    assert not (tmp_path / "outside").exists()
+
+
+def test_trial_stops_before_any_output_when_the_code_is_not_committed(monkeypatch, tmp_path):
+    monkeypatch.setattr(poc3, "OUTPUT_ROOT", tmp_path / "artifacts")
+    monkeypatch.setitem(poc3.STARTUP, "commit", COMMIT)
+    monkeypatch.setitem(poc3.STARTUP, "code_changed_since_commit", True)
+    calls = []
+    with pytest.raises(RuntimeError, match="commit the code"):
+        poc3.trial([], tmp_path / "artifacts" / COMMIT[:7], spawn=lambda *args: calls.append(args))
+    assert calls == [] and not (tmp_path / "artifacts").exists()
 
 
 def test_a_recorded_snapshot_name_must_hold_the_recorded_content(tmp_path):
