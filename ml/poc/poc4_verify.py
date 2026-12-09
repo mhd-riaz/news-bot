@@ -298,11 +298,34 @@ def recalculate(root: Path) -> dict:
     return output
 
 
+def public_rows(result: dict) -> list[str]:
+    def show(entry):
+        low, high = entry["interval"]
+        return f'{entry["value"]:.4f} [{low:.4f}, {high:.4f}]'
+    lines = []
+    for phase in ("tune", "check"):
+        report = result["phases"][phase]
+        lines.extend([
+            f'**{"Tuning" if phase == "tune" else "Check"} half:** {report["profiles"]:,} profiles; '
+            f'{report["fixed_met"]}/33 fixed checks met. Cut `{report["cut"]:.2f}`.',
+            "| Type | One group | ARI | TF-IDF hit change | SVD hit change | Neural hit change | TF-IDF coverage gain | SVD coverage gain | Neural coverage gain |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        ])
+        for name, (topics, _) in TYPES.items():
+            summary = report["summary"][name]
+            cells = [name, show(summary["one_group"]), show(summary["ari"])]
+            cells.extend(show(summary[f"{method}_hits_delta"]) for method in METHODS)
+            cells.extend(show(summary[f"{method}_coverage_delta"]) if topics == 3 else "-" for method in METHODS)
+            lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
 def main() -> None:
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--roadmap", action="store_true", help="also check that every generated results row is in the roadmap")
     args = parser.parse_args()
     if os.environ.get("NEWS_ENV_FILE") != "/nonexistent/x.env":
         raise RuntimeError("set NEWS_ENV_FILE=/nonexistent/x.env")
@@ -311,6 +334,12 @@ def main() -> None:
     if not root.is_relative_to(allowed.resolve()) or root == allowed.resolve():
         raise ValueError("only a private POC.4 commit folder is allowed")
     result = recalculate(root)
+    result["public_rows"] = public_rows(result)
+    if args.roadmap:
+        roadmap = (Path(__file__).resolve().parents[2] / "docs/project/roadmap.md").read_text(encoding="utf-8")
+        if any(line not in roadmap for line in result["public_rows"]):
+            raise AssertionError("a public result row differs from the independent calculation")
+        result["public_rows_verified"] = True
     output = args.output.resolve()
     if not output.is_relative_to(root) or output == root:
         raise ValueError("verification output must be a new file within the private commit folder")

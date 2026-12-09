@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
@@ -170,7 +171,8 @@ def mutations() -> dict:
                        "PYTHONPATH": str(ML / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
         mutant_path = root / "poc/poc4_profiles.py"
         command = [sys.executable, "-m", "pytest", "-c", str(ML / "pyproject.toml"),
-                   str(root / "tests/newsmlv2/test_poc_profiles.py"), "--tb=no", "-q"]
+                   str(root / "tests/newsmlv2/test_poc_profiles.py"), "--tb=no", "-q",
+                   f"--junitxml={root / 'mutation-result.xml'}"]
         shutil.copyfile(ML / "tests/newsmlv2/conftest.py", root / "tests/newsmlv2/conftest.py")
         for test, (old, new) in MUTATIONS.items():
             if old not in source:
@@ -178,7 +180,12 @@ def mutations() -> dict:
             mutant_path.write_text(source.replace(old, new, 1))
             completed = subprocess.run([*command, "-k", test], cwd=ML, env=environment,
                                        capture_output=True, text=True)
-            if completed.returncode != 1 or "1 failed" not in completed.stdout:
+            result_path = root / "mutation-result.xml"
+            suites = list(ET.parse(result_path).getroot().iter("testsuite")) if result_path.exists() else []
+            failures = sum(int(suite.get("failures", "0")) for suite in suites)
+            errors = sum(int(suite.get("errors", "0")) for suite in suites)
+            selected = sum(int(suite.get("tests", "0")) for suite in suites)
+            if completed.returncode != 1 or (failures, errors, selected) != (1, 0, 1):
                 raise RuntimeError(f"mutation was not caught by {test}:\n{completed.stdout[-1500:]}\n{completed.stderr[-1500:]}")
             records.append({"test": test, "mutation_caught": True})
     return {"tests": len(records), "caught": len(records), "records": records,
