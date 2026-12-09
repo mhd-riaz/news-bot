@@ -41,18 +41,22 @@ def test_training_topics_never_access_test_topics():
 
 def test_pool_deduplicates_aliases_and_excludes_protected_groups_and_features(index):
     rows = [{"article_id": "article-0", "aliases": ["article-1"], "split": "train", "topic": "one"},
-            {"article_id": "article-2", "split": "test"},
+            {"article_id": "sealed-outside", "aliases": ["article-2"], "split": "test"},
             {"article_id": "old-3", "aliases": ["article-3"], "split": "train", "topic": "two"},
             {"article_id": "article-4", "split": "train", "topic": "two"},
-            {"article_id": "article-6", "split": "train", "topic": "three"}]
+            {"article_id": "article-6", "split": "train", "topic": "three"},
+            {"article_id": "article-7", "split": "train", "topic": "four"}]
     index.groups[0] = index.groups[2]
     index.has_features[4] = False
     index.matrices["svd"] = np.array(index.matrices["svd"])
     index.matrices["svd"][6] = 0
+    index.matrices["neural"] = np.array(index.matrices["neural"])
+    index.matrices["neural"][7] = 0
     pool, excluded = poc4.training_pool(index, rows)
     assert [row["id"] for row in pool] == ["article-3"]
     assert excluded["spare_alias_ids"] == 1
-    assert (excluded["protected_groups"], excluded["no_tfidf_features"], excluded["zero_svd"]) == (1, 1, 1)
+    assert (excluded["protected_groups"], excluded["no_tfidf_features"],
+            excluded["zero_svd"], excluded["zero_neural"]) == (1, 1, 1, 1)
 
 
 def test_pool_ranking_matches_index_with_ties_caps_groups_and_nonpositive_scores(index):
