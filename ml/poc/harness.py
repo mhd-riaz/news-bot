@@ -195,7 +195,7 @@ def coverage(directory: Path) -> dict:
     matches = passed == set(recent)
     editions = {
         day: {"max_gap_hours": round(gap, 2), "stories": stories[day],
-              "complete": matches and gap < GAP_HOURS}
+              "complete": matches and gap < GAP_HOURS and stories[day] > 0}
         for day, gap in max_gaps(start, cut, times).items()
     }
     complete = {day for day, info in editions.items() if info["complete"]}

@@ -153,6 +153,21 @@ def test_coverage_replays_admission_and_needs_ten_complete_days(save_documents, 
     assert trimmed["missing_from_snapshot"] == 1
     assert trimmed["complete_days"] == 0 and not trimmed["coverage_proven"]
 
+    # A day with no verified story is not a usable edition, even if collection never paused.
+    empty_days = {"2026-08-05", "2026-08-06"}
+    unverified = [
+        {**row, "date_verified": datetime.fromisoformat(row["published_at"]).astimezone(harness.INDIA)
+         .date().isoformat() not in empty_days}
+        for row in kept
+    ]
+    result = coverage(snapshot("unverified", unverified))
+    assert result["replay_matches_snapshot"]
+    assert [result["edition_days"][day] for day in sorted(empty_days)] == [
+        {"max_gap_hours": 1.0, "stories": 0, "complete": False},
+        {"max_gap_hours": 1.0, "stories": 0, "complete": False},
+    ]
+    assert result["complete_days"] == 9 and not result["coverage_proven"]
+
 
 def test_edition_days_include_exact_boundaries():
     start = datetime(2026, 8, 2, tzinfo=harness.INDIA)
