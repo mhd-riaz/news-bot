@@ -93,6 +93,7 @@ def rehearse(articles: int = 50_000, runs: int = 1) -> dict:
     from newsrec.data import write_json
     from poc1_groups import story_groups_fast
     started = time.perf_counter()
+    load_before = list(os.getloadavg())
     with tempfile.TemporaryDirectory(prefix="newsbot-poc5-rehearsal-", dir="/tmp") as name:
         root = Path(name)
         snapshot = synthetic_snapshot(root / "inputs", articles=articles)
@@ -113,7 +114,7 @@ def rehearse(articles: int = 50_000, runs: int = 1) -> dict:
         with (patch.object(p, "OUTPUT_ROOT", outputs), patch.object(p, "RUNS", runs),
               patch.object(p, "ensure_clean", lambda: None), patch.dict(p.STARTUP, {"code_changed_since_commit": False})):
             result = p.trial(snapshot, output, spawn=spawn, expected_sha256=None)
-            summary = {"synthetic": True, "articles": articles, "runs_each": runs,
+            summary = {"synthetic": True, "articles": articles, "runs_each": runs, "load_average_before": load_before,
                        "selected": result["selection"]["selected"], "outcome": result["selection"]["outcome"],
                        "pair_counts": result["pairs"]["counts"], "exclusions": result["inputs"]["exclusions"],
                        "pair_build_seconds": result["pairs"]["seconds"]["median"],
@@ -147,6 +148,7 @@ def stress() -> dict:
     from scipy import sparse
     from sklearn.preprocessing import normalize
     size, features, per_story = p.MAX_PIECE, 3_000, 20
+    load_before = list(os.getloadavg())
     rng = np.random.default_rng(p.SEED)
     rows = [{"id": f"x{n:05}", "title": "made up", "publisher": f"P{n % 9}", "date_verified": True,
              "published_at": (BASE + timedelta(minutes=int(minutes))).isoformat()}
@@ -162,6 +164,7 @@ def stress() -> dict:
     outcome, seconds, before = p.timed(lambda: p.average_linkage(
         matrix, stories, left, left + 1, np.full(size - 1, 0.9, dtype=np.float32), 0.5))
     return {"synthetic": True, "stories": size, "chain_edges": size - 1, "bound": p.MAX_PIECE, "status": outcome["status"],
+            "load_average_before": load_before,
             "details": outcome["details"], "groups": int(len(set(outcome["rep"].tolist()))), "seconds": seconds,
             "peak_memory_bytes": p.peak_memory(), "peak_memory_before_bytes": before}
 
