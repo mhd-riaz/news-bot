@@ -297,6 +297,7 @@ MUTATIONS = {
         ("verify", "Today's grouped pairs not kept by {name}", "Pairs from today not kept by {name}"),
         ("verify", '"| Rule | Groups of 2 | Groups of 3 |', '"| Rule | Groups of two | Groups of 3 |'),
         ("verify", "        lines += final_rows(report[\"final\"])", "        pass"),
+        ("verify", 'expect("frozen manifest inputs", manifest["inputs"], read(root / "result.json")["inputs"])', "pass"),
     ],
     "test_verifier_reads_the_pytest_summary_counts": [
         ("verify", 'if re.search(r"\\d+ (passed|failed|error)", line)][-1]', 'if re.search(r"\\d+ (passed|failed|error)", line)][0]'),
@@ -366,10 +367,16 @@ MUTATIONS = {
         ("frozen", 'raise ValueError("the saved selection does not follow the fixed rule")', "pass"),
         ("frozen", 'raise ValueError("the frozen assignments differ from the selected rule\'s saved groups")', "pass"),
         ("frozen", 'raise ValueError("the frozen candidate pairs differ from the saved result")', "pass"),
+        ("frozen", 'raise ValueError("the frozen inputs differ from the saved result\'s inputs")', "pass"),
+        ("frozen", 'if not manifest["inputs"] == result["inputs"] == read(folder / "inputs/inputs.json"):',
+         'if not manifest["inputs"] == result["inputs"]:'),
+        ("frozen", 'if not manifest["inputs"] == result["inputs"] == read(folder / "inputs/inputs.json"):',
+         'if not result["inputs"] == read(folder / "inputs/inputs.json"):'),
     ],
     "test_frozen_loader_refuses_another_snapshot_and_groups_not_named_by_their_first_member": [
         ("frozen", 'raise ValueError("the snapshot differs from the one that was frozen")', "pass"),
         ("frozen", 'raise ValueError("the frozen group IDs do not name each group by its first member in the snapshot")', "pass"),
+        ("frozen", 'raise ValueError("the frozen inputs differ from the saved result\'s inputs")', "pass"),
     ],
     "test_frozen_loader_command_prints_counts_only_and_refuses_other_folders_and_an_env_file": [
         ("frozen", 'if os.environ.get("NEWS_ENV_FILE") != "/nonexistent/x.env":', "if False:"),

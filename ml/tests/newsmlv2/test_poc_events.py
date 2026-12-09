@@ -946,6 +946,10 @@ def test_frozen_loader_binds_the_manifest_to_the_saved_result_and_selection(froz
             "differ from the selected rule's saved groups")
     refused("candidates", manifest_edit(lambda saved: saved.update(candidate_sha256=other)),
             "candidate pairs differ from the saved result")
+    refused("manifest-inputs", manifest_edit(lambda saved: saved["inputs"].update(documents_sha256=other)),
+            "frozen inputs differ")
+    refused("prepared-inputs", lambda folder: edit_json(folder / "inputs/inputs.json", lambda saved: saved.update(stories=1)),
+            "frozen inputs differ")
 
 
 def test_frozen_loader_refuses_another_snapshot_and_groups_not_named_by_their_first_member(frozen_run, tmp_path, monkeypatch):
@@ -956,6 +960,11 @@ def test_frozen_loader_refuses_another_snapshot_and_groups_not_named_by_their_fi
         stream.write((snapshot / "documents.jsonl").read_text(encoding="utf-8").splitlines()[0] + "\n")
     with pytest.raises(ValueError, match="differs from the one that was frozen"):
         loader.load_frozen(out, snapshot=other)
+    repointed = tmp_path / "repointed"  # frozen.json made to name the other snapshot's documents file
+    shutil.copytree(out, repointed)
+    edit_json(repointed / "frozen/frozen.json", lambda saved: saved["inputs"].update(documents_sha256=poc5.digest(other / "documents.jsonl")))
+    with pytest.raises(ValueError, match="frozen inputs differ"):
+        loader.load_frozen(repointed, snapshot=other)
     ids = [row["id"] for row in rows]
     for wrong in (ids[::-1], ids[:-1]):
         monkeypatch.setattr(loader, "story_ids", lambda *_args, wrong=wrong: wrong)
@@ -1004,6 +1013,11 @@ def test_independent_verifier_agrees_with_the_trial_including_the_frozen_evidenc
             kept = result["arms"][arm]["kept_from_today"]
             assert report["rules"][arm]["lost_from_today"]["total"] == kept["today_pairs"] - kept["pairs_kept_together"]
     poc5.freeze(out, snapshot, expected_sha256=None)
+    forged = tmp_path / "forged-manifest"
+    shutil.copytree(out, forged)
+    edit_json(forged / "frozen/frozen.json", lambda manifest: manifest["inputs"].update(documents_sha256="0" * 64))
+    with pytest.raises(AssertionError, match="frozen manifest inputs"):
+        verify.recalculate(forged, snapshot)
     after = verify.recalculate(out, snapshot)
     assert after["frozen"]["rule"] == result["selection"]["selected"] and after["frozen"]["cogrouped_pairs"] > 0
     rows = verify.public_rows(after, read_json(out / "result.json"), out)

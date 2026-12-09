@@ -2,11 +2,11 @@
 
 From ml/, with NEWS_ENV_FILE=/nonexistent/x.env:
   uv run --no-sync python poc/poc5_frozen.py <trial-folder> [--snapshot <snapshot-folder>]
-It refuses a changed file, a frozen.json that does not match the saved result and selection, a selection
-that does not follow the fixed rule, and populations that disagree with the frozen group list. It prints
-counts only and never writes. The command line reads only folders under ml/artifacts/poc/poc-5/. The arrays
-hold positions in the pinned snapshot's documents.jsonl. Pass the snapshot to get the story IDs: its hash
-is checked first and only the IDs are read.
+It refuses a changed file, a frozen.json that does not match the saved result, selection or inputs (the
+snapshot hash included), a selection that does not follow the fixed rule, and populations that disagree with
+the frozen group list. It prints counts only and never writes. The command line reads only folders under
+ml/artifacts/poc/poc-5/. The arrays hold positions in the pinned snapshot's documents.jsonl. Pass the
+snapshot to get the story IDs: its hash is checked first and only the IDs are read.
 """
 
 from __future__ import annotations
@@ -83,6 +83,8 @@ def load_frozen(folder: Path, *, snapshot: Path | None = None) -> dict:
     if (selection != manifest["selection"] or selection != result["selection"] or selection["selected"] != rule
             or result["selection_file_sha256"] != manifest["selection_file_sha256"]):
         raise ValueError("frozen.json does not match the saved selection")
+    if not manifest["inputs"] == result["inputs"] == read(folder / "inputs/inputs.json"):
+        raise ValueError("the frozen inputs differ from the saved result's inputs")
     if fixed_selection(result["arms"]) != rule:
         raise ValueError("the saved selection does not follow the fixed rule")
     arm = result["arms"][rule]

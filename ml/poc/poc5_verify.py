@@ -542,6 +542,7 @@ def recalculate(root: Path, snapshot: Path, *, pinned: str | None = None, linkag
 def check_frozen(root: Path, frozen: Path, rows, matrix, stories, scan, table, selected) -> dict:
     manifest = read(frozen / "frozen.json")
     expect("frozen rule", manifest["rule"], selected)
+    expect("frozen manifest inputs", manifest["inputs"], read(root / "result.json")["inputs"])
     for name, expected in manifest["files"].items():
         expect(f"frozen file {name}", sha(frozen / name), expected)
     groups = read(frozen / "groups.json")
