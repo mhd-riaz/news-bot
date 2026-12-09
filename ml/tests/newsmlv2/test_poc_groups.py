@@ -104,16 +104,73 @@ def test_trial_runs_each_version_in_its_own_process(save_documents, tmp_path, mo
     write_json(snapshot / "groups.json", story_groups(rows, matrix))
     monkeypatch.setattr(poc1.harness, "grouping_matrix", poc1.small_matrix)
     monkeypatch.setattr(poc1, "RUNS", 1)
+    monkeypatch.setattr(poc1, "ARTIFACTS", tmp_path)
 
     result = poc1.trial([snapshot], tmp_path / "out")
     report = result["snapshots"]["snapshot"]
     assert [run["variant"] for run in report["runs"]] == ["old", "new"]
     assert report["identical_every_run"] and report["all_equal_saved_groups"]
     assert report["articles"] == len(rows) and report["runs"][0]["peak_memory"] > 0
-    assert not result["bar"]["met"]  # no 30,000-story snapshot was given
+    assert result["bar"]["verdict"] == "not met"  # no 30,000-story snapshot was given
+    assert not result["bar"]["met_on_medians"] and not result["bar"]["met_on_worst_runs"]
     assert read_json(tmp_path / "out" / "result.json")["bar"] == result["bar"]
     with pytest.raises(FileExistsError):
         poc1.trial([snapshot], tmp_path / "out")
+
+
+def report_for(peaks, *, articles=30_000, speedup=6.0):
+    """A saved-trial shape: `peaks` maps each variant to its three peak-memory values in MB."""
+    runs = [{"variant": variant, "peak_memory": mb * 1e6, "peak_memory_before": 600e6}
+            for variant, values in peaks.items() for mb in values]
+    return {"snap": {"articles": articles, "runs": runs, "identical_every_run": True,
+                     "all_equal_saved_groups": True, "median_speedup": speedup}}
+
+
+def test_memory_verdict_follows_the_worst_run_not_only_the_median():
+    # Median +14.6%, one faster run +25.7%: passes on medians only, so it is unresolved.
+    bar = poc1.score_bar(report_for({"old": [621, 621, 621], "new": [621, 711, 781]}))
+    assert bar["met_on_medians"] and not bar["met_on_worst_runs"]
+    assert bar["verdict"].startswith("unresolved")
+    assert bar["max_worst_run_memory_ratio"] == pytest.approx(781 / 621)
+    assert bar["max_memory_ratio_of_medians"] == pytest.approx(711 / 621)
+    # Every run within +20%: met on both bases.
+    assert poc1.score_bar(report_for({"old": [621] * 3, "new": [621, 640, 700]}))["verdict"] == "met"
+    # Over the bar on both bases, too slow, or no 30,000-story snapshot: not met.
+    assert poc1.score_bar(report_for({"old": [600] * 3, "new": [800] * 3}))["verdict"] == "not met"
+    assert poc1.score_bar(report_for({"old": [600] * 3, "new": [600] * 3}, speedup=4.9))["verdict"] == "not met"
+    assert poc1.score_bar(report_for({"old": [600] * 3, "new": [600] * 3}, articles=20_000))["verdict"] == "not met"
+
+
+def test_rescore_reads_a_saved_trial_and_lists_memory_growth(tmp_path, monkeypatch):
+    monkeypatch.setattr(poc1, "ARTIFACTS", tmp_path)
+    source = tmp_path / "trial.json"
+    write_json(source, {"commit": "abc", "snapshots": report_for({"old": [621] * 3, "new": [621, 711, 781]})})
+    result = poc1.rescore(source, tmp_path / "rescored")
+    assert result["source_commit"] == "abc" and result["source_sha256"] == poc1.harness.digest(source)
+    assert result["bar"]["verdict"].startswith("unresolved")
+    assert result["memory_growth_mb_above_load_peak"]["snap"] == {
+        "old": [21.0, 21.0, 21.0], "new": [21.0, 111.0, 181.0]}
+    with pytest.raises(FileExistsError):
+        poc1.rescore(source, tmp_path / "rescored")
+    monkeypatch.setattr(poc1, "ARTIFACTS", tmp_path / "elsewhere")
+    with pytest.raises(ValueError, match="inside"):
+        poc1.rescore(source, tmp_path / "outside")
+
+
+def test_trial_refuses_outputs_outside_artifacts_and_shows_a_failed_run(save_documents, tmp_path, monkeypatch):
+    rows = poc1.random_set(poc1.SEED)
+    snapshot = tmp_path / "snapshot"
+    save_documents(snapshot, rows)
+    (snapshot / "groups.json").write_text("not json")  # the child run reads it last and crashes
+    monkeypatch.setattr(poc1.harness, "grouping_matrix", poc1.small_matrix)
+    monkeypatch.setattr(poc1, "RUNS", 1)
+    monkeypatch.setattr(poc1, "ARTIFACTS", tmp_path / "elsewhere")
+    with pytest.raises(ValueError, match="inside"):
+        poc1.trial([snapshot], tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+    monkeypatch.setattr(poc1, "ARTIFACTS", tmp_path)
+    with pytest.raises(RuntimeError, match="run failed"):
+        poc1.trial([snapshot], tmp_path / "failed")
 
 
 def test_cli_keeps_private_outputs_inside_ml_artifacts(tmp_path, monkeypatch):

@@ -187,8 +187,70 @@ def one_run(snapshot: Path, matrix_path: Path, variant: str) -> dict:
     }
 
 
+def inside_artifacts(path: Path) -> bool:
+    return path.resolve().is_relative_to(ARTIFACTS.resolve())
+
+
+def score_bar(report: dict) -> dict:
+    """Score the roadmap's POC.1 bar from the saved runs of each snapshot.
+
+    The bar says "median" for time but not for memory, so memory is scored both ways. If only one
+    way passes, the verdict is "unresolved" and the owner decides the basis. Nothing here changes a bar.
+    """
+    ratios = {}
+    for name, snapshot in report.items():
+        peaks = {v: [r["peak_memory"] for r in snapshot["runs"] if r["variant"] == v] for v in ("old", "new")}
+        ratios[name] = {"median": statistics.median(peaks["new"]) / statistics.median(peaks["old"]),
+                        "worst": max(peaks["new"]) / max(peaks["old"])}
+    big = [v for v in report.values() if v["articles"] >= BIG]
+    same = all(v["identical_every_run"] for v in report.values())
+    saved = all(v["all_equal_saved_groups"] for v in report.values())
+    fast = bool(big and min(v["median_speedup"] for v in big) >= MIN_SPEEDUP)
+    medians_ok = max(r["median"] for r in ratios.values()) <= MAX_MEMORY_RATIO
+    worst_ok = max(r["worst"] for r in ratios.values()) <= MAX_MEMORY_RATIO
+    if not (same and saved and fast) or not (medians_ok or worst_ok):
+        verdict = "not met"
+    elif medians_ok and worst_ok:
+        verdict = "met"
+    else:
+        verdict = "unresolved: memory passes on one basis only"
+    return {
+        "identical_every_run": same, "identical_to_saved_groups": saved,
+        "min_speedup_on_30k_snapshots": min((v["median_speedup"] for v in big), default=None),
+        "speedup_bar": MIN_SPEEDUP, "memory_ratios": ratios, "memory_ratio_bar": MAX_MEMORY_RATIO,
+        "max_memory_ratio_of_medians": max(r["median"] for r in ratios.values()),
+        "max_worst_run_memory_ratio": max(r["worst"] for r in ratios.values()),
+        "met_on_medians": bool(same and saved and fast and medians_ok),
+        "met_on_worst_runs": bool(same and saved and fast and worst_ok),
+        "verdict": verdict,
+    }
+
+
+def rescore(source: Path, output: Path) -> dict:
+    """Score a saved trial result again, without running anything, and list each run's memory growth."""
+    if not inside_artifacts(output):
+        raise ValueError(f"the output must be inside {ARTIFACTS}, which git ignores")
+    if output.exists():
+        raise FileExistsError(output)
+    saved = read_json(source)
+    growth = {
+        name: {variant: sorted(round((r["peak_memory"] - r["peak_memory_before"]) / 1e6, 1)
+                               for r in snapshot["runs"] if r["variant"] == variant)
+               for variant in ("old", "new")}
+        for name, snapshot in saved["snapshots"].items()
+    }
+    result = {"source_sha256": harness.digest(source), "source_commit": saved["commit"],
+              "bar": score_bar(saved["snapshots"]), "memory_growth_mb_above_load_peak": growth,
+              **harness.provenance("numpy", "scipy", "scikit-learn")}
+    output.mkdir(parents=True)
+    write_json(output / "result.json", result)
+    return result
+
+
 def trial(snapshots: list[Path], output: Path) -> dict:
     """Old and new, RUNS times each, on every snapshot; one fresh process per run."""
+    if not inside_artifacts(output):
+        raise ValueError(f"the output must be inside {ARTIFACTS}, which git ignores")
     if output.exists():
         raise FileExistsError(output)
     output.mkdir(parents=True)
@@ -206,8 +268,10 @@ def trial(snapshots: list[Path], output: Path) -> dict:
                 completed = subprocess.run(
                     [sys.executable, str(Path(__file__).resolve()), "run", str(snapshot),
                      "--matrix", str(matrix_path), "--variant", variant],
-                    capture_output=True, text=True, check=True,
+                    capture_output=True, text=True,
                 )
+                if completed.returncode:
+                    raise RuntimeError(f"a {variant} run failed:\n{completed.stderr[-2000:]}")
                 runs.append(json.loads(completed.stdout))
         by = {name: [r for r in runs if r["variant"] == name] for name in ("old", "new")}
         old_s, new_s = (statistics.median(r["seconds"] for r in by[n]) for n in ("old", "new"))
@@ -222,18 +286,7 @@ def trial(snapshots: list[Path], output: Path) -> dict:
             "median_seconds": {"old": old_s, "new": new_s}, "median_speedup": old_s / new_s,
             "median_peak_memory": {"old": old_m, "new": new_m}, "memory_ratio": new_m / old_m,
         }
-    big = [v for v in report.values() if v["articles"] >= BIG]
-    bar = {
-        "identical_every_run": all(v["identical_every_run"] for v in report.values()),
-        "min_speedup_on_30k_snapshots": min((v["median_speedup"] for v in big), default=None),
-        "speedup_bar": MIN_SPEEDUP,
-        "max_memory_ratio": max(v["memory_ratio"] for v in report.values()),
-        "memory_ratio_bar": MAX_MEMORY_RATIO,
-    }
-    bar["met"] = bool(
-        bar["identical_every_run"] and big and bar["min_speedup_on_30k_snapshots"] >= MIN_SPEEDUP
-        and bar["max_memory_ratio"] <= MAX_MEMORY_RATIO
-    )
+    bar = score_bar(report)
     result = {"snapshots": report, "bar": bar, "runs_each": RUNS,
               **harness.provenance("numpy", "scipy", "scikit-learn")}
     write_json(output / "result.json", result)
@@ -242,14 +295,15 @@ def trial(snapshots: list[Path], output: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("command", choices=("random-sets", "trial", "run"))
+    parser.add_argument("command", choices=("random-sets", "trial", "rescore", "run"))
     parser.add_argument("snapshots", nargs="*", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--source", type=Path)
     parser.add_argument("--matrix", type=Path)
     parser.add_argument("--variant", choices=("old", "new"))
     parser.add_argument("--count", type=int, default=100)
     args = parser.parse_args()
-    if args.output is not None and not args.output.resolve().is_relative_to(ARTIFACTS.resolve()):
+    if args.output is not None and not inside_artifacts(args.output):
         parser.error(f"--output must be inside {ARTIFACTS}, which git ignores")
     if args.command == "random-sets":
         if args.output is None:
@@ -263,6 +317,10 @@ def main() -> None:
         if args.output is None or not args.snapshots:
             parser.error("trial needs snapshots and --output")
         result = trial(args.snapshots, args.output)
+    elif args.command == "rescore":
+        if args.output is None or args.source is None:
+            parser.error("rescore needs --source (a trial result.json) and --output")
+        result = rescore(args.source, args.output)
     else:
         if len(args.snapshots) != 1 or args.matrix is None or args.variant is None:
             parser.error("run needs one snapshot, --matrix and --variant")
