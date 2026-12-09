@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 import newsmlv2.serve as serve
@@ -241,3 +242,10 @@ def test_cli_keeps_private_outputs_inside_ml_artifacts(index_dir, tmp_path, monk
     with pytest.raises(SystemExit):
         harness.main()
     assert not output.exists()
+
+
+def test_grouping_matrix_has_one_normalised_float32_row_per_story():
+    rows = [{"text": f"market{n % 3} policy{n % 2} report{n % 5}"} for n in range(10)]
+    matrix = harness.grouping_matrix(rows)
+    assert matrix.shape[0] == 10 and matrix.format == "csr" and matrix.dtype == np.float32
+    assert np.allclose(np.sqrt(matrix.multiply(matrix).sum(axis=1)), 1, atol=1e-6)

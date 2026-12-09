@@ -36,16 +36,64 @@ def test_cut_edge_and_nan_scores_are_treated_like_the_old_loop():
         return [{"id": f"a{n}", "title": title, "text": "x", "publisher": "P", "published_at": None}
                 for n, title in enumerate(titles)]
 
-    # Exactly the cut in float32, just under it, and just over it.
-    for second in (0.9, np.nextafter(np.float32(0.9), np.float32(0)), np.nextafter(np.float32(0.9), np.float32(1))):
+    same = rows(["one two three four", "one two three four"])
+    cut = np.float32(0.9)
+    cases = {  # score of the second row against the first -> expected groups
+        "exactly the cut": (cut, ["a0", "a0"]),
+        "just below": (np.nextafter(cut, np.float32(0)), ["a0", "a1"]),
+        "just above": (np.nextafter(cut, np.float32(1)), ["a0", "a0"]),
+    }
+    for name, (second, expected) in cases.items():
         matrix = sparse.csr_matrix(np.array([[1, 0], [second, 0]], dtype=np.float32))
-        same = rows(["one two three four", "one two three four"])
-        assert poc1.story_groups_fast(same, matrix) == story_groups(same, matrix)
+        assert story_groups(same, matrix) == expected, name
+        assert poc1.story_groups_fast(same, matrix) == expected, name
     # A NaN score is not below the cut, so the old loop kept the pair.
     matrix = sparse.csr_matrix(np.array([[np.nan, 0], [1, 0]], dtype=np.float32))
-    same = rows(["one two three four", "one two three four"])
     assert story_groups(same, matrix) == ["a0", "a0"]
     assert poc1.story_groups_fast(same, matrix) == ["a0", "a0"]
+
+
+def test_batch_edges_tiny_inputs_and_float64_match_the_old_loop():
+    # Identical stories placed across the 64-row batch edges.
+    rows = [{"id": f"a{n:03}", "title": f"unique{n} words here now", "text": f"unique{n} words here now",
+             "publisher": "P", "published_at": None} for n in range(131)]
+    for first, second in ((63, 64), (127, 128), (0, 130)):
+        rows[second]["title"] = rows[first]["title"]
+        rows[second]["text"] = rows[first]["text"]
+    matrix = poc1.small_matrix(rows)
+    old = story_groups(rows, matrix)
+    assert poc1.story_groups_fast(rows, matrix) == old
+    assert (old[64], old[128], old[130]) == ("a063", "a127", "a000")
+    assert len(set(old)) == 131 - 3
+    # Float64 scores and a matrix with no rows or one row.
+    rows = poc1.random_set(poc1.SEED + 3)
+    wide = poc1.small_matrix(rows).astype(np.float64)
+    assert poc1.story_groups_fast(rows, wide) == story_groups(rows, wide)
+    for count in (0, 1):
+        few = rows[:count]
+        empty = sparse.csr_matrix((count, 3), dtype=np.float32)
+        assert poc1.story_groups_fast(few, empty) == story_groups(few, empty)
+
+
+def test_one_run_maps_each_variant_to_its_own_function(save_documents, tmp_path, monkeypatch):
+    rows = poc1.random_set(poc1.SEED)
+    snapshot = tmp_path / "snapshot"
+    save_documents(snapshot, rows)
+    write_json(snapshot / "groups.json", ["x"] * len(rows))
+    monkeypatch.setattr(poc1, "story_groups", lambda rows, matrix: ["old"] * len(rows))
+    monkeypatch.setattr(poc1, "story_groups_fast", lambda rows, matrix: [row["id"] for row in rows])
+    matrix_path = tmp_path / "matrix.npz"
+    sparse.save_npz(matrix_path, poc1.small_matrix(rows))
+    assert poc1.one_run(snapshot, matrix_path, "old")["groups"] == 1
+    assert poc1.one_run(snapshot, matrix_path, "new")["groups"] == len(rows)
+
+
+def test_a_wrong_cut_makes_the_comparison_fail(monkeypatch):
+    # The equality check must be able to fail: with the cut moved, old and new disagree.
+    monkeypatch.setattr(poc1, "CUT", 0.85)
+    assert poc1.random_sets(10)["sets_with_different_groups"]
+    monkeypatch.setattr(poc1, "CUT", 0.95)
+    assert poc1.random_sets(10)["sets_with_different_groups"]
 
 
 def test_trial_runs_each_version_in_its_own_process(save_documents, tmp_path, monkeypatch):
