@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 from pymongo import MongoClient
+from scipy import sparse
 from sklearn.cluster import MiniBatchKMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import adjusted_rand_score
@@ -222,14 +223,20 @@ def coverage(directory: Path) -> dict:
     }
 
 
-def grouping_baseline(directory: Path) -> dict:
-    rows = documents(directory)
-    started = time.perf_counter()
+def grouping_matrix(rows: list[dict]) -> sparse.csr_matrix:
+    """The temporary text vectors `newsrec.model.baseline` builds to find story groups."""
     with threadpool_limits(limits=4):
-        matrix = TfidfVectorizer(
+        return TfidfVectorizer(
             max_features=20_000, min_df=2, max_df=0.8, stop_words="english",
             sublinear_tf=True, dtype=np.float32,
         ).fit_transform([row["text"] for row in rows]).tocsr()
+
+
+def grouping_baseline(directory: Path) -> dict:
+    rows = documents(directory)
+    started = time.perf_counter()
+    matrix = grouping_matrix(rows)
+    with threadpool_limits(limits=4):
         groups = story_groups(rows, matrix)
     elapsed = time.perf_counter() - started
     saved = read_json(directory / "groups.json")
