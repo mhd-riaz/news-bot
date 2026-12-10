@@ -67,11 +67,9 @@ These V1 parts have no recorded completion:
 
 PR #21 merged on 10 Dec. POC.5 Trial A found a qualifying grouping rule; its
 human-quality checks are still untested. The Trial B choices are set and the private
-140-pair sheet is ready for grading on 17 Dec; PR #22, which made it, merged on 10 Dec.
-No pairs have been graded, and this work does not change any V1 release check. POC.2,
-POC.3 and POC.4 Stage A did not meet their fixed bars. POC.6 (rules about names and
-topics that often appear together, and links to later follow-up stories) was approved
-on 10 Dec and has started. Its trial rules were fixed the same day; it has not run yet.
+140-pair sheet is ready for grading on 17 Dec. No pairs have been graded, and this
+work does not change any V1 release check. POC.2, POC.3 and POC.4 Stage A did not
+meet their fixed bars.
 
 ## Key measured numbers
 
