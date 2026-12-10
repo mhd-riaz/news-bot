@@ -124,21 +124,25 @@ V2 has not yet been designed in detail.
 
 **What it shows:** today's news first, a short "yesterday" selection, news limited to AI, software and data-science sources, older background behind today's stories, and saved stories with notes. It runs on the owner's laptop, and likes, settings and notes stay in that browser.
 
-**Before the demo** (from `collector/`; allow time for a rebuild, and leave the local collector running):
+**Before the demo** (from the repository root; `run.sh` replaced the old `make` steps on 27 Nov):
 
-1. `make rec-inspect` must show the intended local database. `make demo-refresh` then takes a new recent-first snapshot and fits all three reading methods; elapsed time depends on the machine and corpus.
-2. Stop the old ranker, then run `make demo-serve`.
-3. In a second terminal, run `make reader`, then open http://127.0.0.1:8090/stories in a private browser window, so the demo starts with no likes, settings or saved stories from rehearsals. It starts in the computer's light or dark setting.
+1. `./run.sh` starts everything, including the collector, which keeps reading the news feeds. Start it the day before and leave it running, so "Yesterday" has the previous day's stories. `./run.sh status` must show the classifier, collector, ranker and web as healthy; the optional MCP service stays "not started". To restart it, use `./run.sh --no-build`, which skips rebuilding the images.
+2. On the morning of the demo, after 06:00 India time, run `./run.sh refresh`. It builds a new snapshot from the newest news and restarts the ranker (7 minutes on 10 Dec). Do not skip it: the reader shows only stories that are still in the database. On 10 Dec, the 24 Nov snapshot showed "Recommendations are unavailable", because none of its stories were in the database any more.
+3. Open http://127.0.0.1:8090/ in a private browser window, so the demo starts with no likes, settings or saved stories from rehearsals. It starts in the computer's light or dark setting.
 
 **Suggested walk-through:**
 
 1. **Fresh** opens on a grid of the newest stories with a verified publication date: one large lead story, then rows of three. The snapshot time is under "The collection", at the bottom of the page.
 2. Tick **Professional focus**: only AI, software, data-science and technology sources remain.
-3. **Choose interests**: pick two or three of today's stories. The page title changes to "For you".
+3. **Choose interests**: pick three to five of today's stories, then press **Add 3 interests** (the number follows your choice). The page title changes to "For you".
 4. Open a story: it reads full screen, like a magazine page. At the end, **Related reading** shows six related stories, each marked "Fresh" or "From the archive"; **See all related stories** opens the full set. Whether older archive stories appear depends on the story, so pick one in rehearsal that has older background.
 5. **Save** a story (☆ on any tile, or **Save** inside the story) and type a note, then open **Saved stories** to show it.
 6. Switch to **Yesterday**: up to ten stories from yesterday, in India time, ranked by the chosen interests.
 7. Optional: switch the lens between TF–IDF, SVD and Neural, or press **Dark theme** at the top right.
+
+If you show **Threads** (the row of 8 content groups), say that they are groups found without labels, and each is named by its top words. One can be named after repeated feed text: on 10 Dec, "reading / continue / medium".
+
+On 10 Dec 2026, Copilot checked every step above in a clean browser, on the snapshot `demo-20261210T074758Z`, and each one worked. That check is not the owner's rehearsal.
 
 The morning refresh and rehearsal ([DEMO.6](roadmap.md#demo--bare-minimum-client-demo-separate-from-release-acceptance))
 still have no recorded completion. The walkthrough above is a script, not evidence that
