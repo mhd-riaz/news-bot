@@ -1,0 +1,6 @@
+# POC.6 throwaway installs only. They are not in ml/pyproject.toml or ml/uv.lock.
+# poc/poc6_env.sh installs them with --require-hashes on top of the locked packages.
+mlxtend==0.25.0 \
+    --hash=sha256:71b9500d9cb506642588995783d681a30c99a3b35abfbeb7b4e800d217fc12a5
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl \
+    --hash=sha256:1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85
