@@ -1,6 +1,6 @@
 # Project status
 
-**Short answer (27 Nov 2026):** V1 is not finished. The collector is recorded as
+**Short answer (10 Dec 2026):** V1 is not finished. The collector is recorded as
 running in production. The reader has been shown working on a laptop. Hosting, real
 Google sign-in, automatic updates, topic suggestions and the final human reading
 test are not done.
@@ -62,6 +62,14 @@ These V1 parts have no recorded completion:
   waits for the owner's home-lab steps. RS7 (`run.sh`) worked in a fresh copy on a
   Mac, but is not yet tried on a clean machine or on Linux. The move was merged into
   `main` on 27 Nov ([PR #11](https://github.com/mhd-riaz/news-bot/pull/11)).
+
+## Proofs of concept (separate from V1 acceptance)
+
+PR #21 merged on 10 Dec. POC.5 Trial A found a qualifying grouping rule; its
+human-quality checks are still untested. The next step is Trial B: its sampling
+choices are set, and grading is planned for 17 Dec. No pairs have been graded, and
+this work does not change any V1 release check. POC.2, POC.3 and POC.4 Stage A did
+not meet their fixed bars.
 
 ## Key measured numbers
 
