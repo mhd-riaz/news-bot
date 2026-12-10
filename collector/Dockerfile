@@ -22,7 +22,8 @@ RUN mkdir -p /out && \
 
 FROM alpine:3.21
 
-RUN apk add --no-cache ca-certificates && \
+# Alpine already includes the CA bundle; do not download it again.
+RUN test -s /etc/ssl/certs/ca-certificates.crt && \
   addgroup -S -g 10001 app && \
   adduser -S -u 10001 -G app -H -D app
 
