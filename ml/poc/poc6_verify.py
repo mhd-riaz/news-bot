@@ -18,6 +18,7 @@ import io
 import itertools
 import json
 import os
+import subprocess
 import sys
 import unicodedata
 from collections import Counter, defaultdict
@@ -234,7 +235,8 @@ def recount_followups(stories: dict, baskets: list[list[str]], tfidf: sparse.csr
     links.sort(key=lambda link: (link["seed"], link["later"]))
     return {"groups_with_day": len(first), "seeds": total, "seed_ids_sha256": sha_json(seeds),
             "t0_frequent": len(f0), "t1_frequent": len(f1), "rules": sorted(rules), "links": links,
-            "nearest_cosine_to_cut": nearest_to_cut}
+            "nearest_cosine_to_cut": nearest_to_cut,
+            "first_story": {group: info[2] for group, info in first.items()}}
 
 
 def own_time(row: dict) -> str | None:
@@ -272,7 +274,7 @@ def escaped(value: str) -> str:
 
 
 def check_sheets(folder: Path, trial: Path, rows: list[dict], entities: list[list[list[str]]],
-                 selection: dict) -> dict:
+                 selection: dict, first_story: dict[str, int]) -> dict:
     manifest = read(folder / "manifest.json")
     problems = [name for name, value in manifest["files"].items() if sha_file(folder / name) != value]
     problems += [path.name for path in folder.iterdir() if path.stat().st_mode & 0o077]
@@ -291,6 +293,10 @@ def check_sheets(folder: Path, trial: Path, rows: list[dict], entities: list[lis
 
     rule_rows = list(csv.DictReader(io.StringIO((folder / "rule-sheet.csv").read_text(encoding="utf-8"))))
     rule_key = {entry["rule_code"]: entry for entry in read(folder / "rule-key.json")}
+    rule_codes = [row["rule_code"] for row in rule_rows]
+    if (len(rule_rows) != len(selection["rules"]) or len(set(rule_codes)) != len(rule_codes)
+            or sorted(rule_codes) != sorted(rule_key)):
+        problems.append("rule sheet rows differ from the selection")
     keyed = sorted((entry["left"], entry["right"]) for entry in rule_key.values())
     if keyed != sorted((r["left"], r["right"]) for r in selection["rules"]):
         problems.append("rule key differs from the selection")
@@ -304,10 +310,17 @@ def check_sheets(folder: Path, trial: Path, rows: list[dict], entities: list[lis
             problems.append(f"rule row {row['rule_code']}")
     link_rows = list(csv.DictReader(io.StringIO((folder / "link-sheet.csv").read_text(encoding="utf-8"))))
     link_key = {entry["link_code"]: entry for entry in read(folder / "link-key.json")}
+    link_codes = [row["link_code"] for row in link_rows]
+    if (len(link_rows) != len(selection["links"]) or len(set(link_codes)) != len(link_codes)
+            or sorted(link_codes) != sorted(link_key)):
+        problems.append("link sheet rows differ from the selection")
     by_id = {row["id"]: row for row in rows}
     shown = set()
     for row in link_rows:
         entry = link_key[row["link_code"]]
+        own = [rows[first_story[entry["seed"]]]["id"], rows[first_story[entry["later"]]]["id"]]
+        if entry["story_ids"] != own:
+            problems.append(f"link row {row['link_code']} shows other stories than each group's first story")
         for side, story in zip(("first", "later"), entry["story_ids"], strict=True):
             doc = by_id[story]
             expected = {"headline": doc.get("title") or "", "publisher": doc.get("publisher") or "",
@@ -382,6 +395,10 @@ def recalculate(trial: Path, sheets: Path | None = None, *, snapshot: Path = SNA
     checks["link_cosines"] = len(mine) == len(theirs) and all(
         a["cosine"] == b["cosine"] for a, b in zip(follow["links"], saved["links"], strict=True))
     checks["all_forward"] = all(link["forward"] for link in follow["links"]) and saved["backward_links"] == 0
+    first_story = follow["first_story"]
+    checks["first_stories"] = all(
+        link["seed_story"] == first_story[link["seed"]] and link["later_story"] == first_story[link["later"]]
+        for link in (*saved["links"], *selection["links"]))
     drawn = redraw(follow["links"])
     checks["sample"] = drawn == [(link["seed"], link["later"]) for link in selection["links"]]
     linked = len({link["seed"] for link in follow["links"]})
@@ -405,11 +422,30 @@ def recalculate(trial: Path, sheets: Path | None = None, *, snapshot: Path = SNA
         },
     }
     if sheets is not None:
-        sheet_report = check_sheets(sheets, trial, rows, entities, selection)
+        sheet_report = check_sheets(sheets, trial, rows, entities, selection, first_story)
         checks["sheets"] = not sheet_report["problems"]
         report["sheets"] = sheet_report
     report["verified"] = all(checks.values())
+    report["provenance"] = {"commit": git("rev-parse", "HEAD"), "clean_tree": git("status", "--porcelain") == "",
+                            "checker_sha256": sha_file(Path(__file__).resolve())}
     return report
+
+
+def git(*args: str) -> str | None:
+    try:
+        return subprocess.run(["git", *args], cwd=ML, capture_output=True, text=True, check=True,
+                              timeout=60).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def private_output(path: Path) -> Path:
+    """The report names items, so it may only go to ml/artifacts/poc/poc-6/<current commit>/."""
+    root, commit = (ML / "artifacts/poc/poc-6").resolve(), git("rev-parse", "HEAD")
+    path = path.resolve()
+    if not commit or not path.is_relative_to(root) or path.relative_to(root).parts[0] != commit[:7]:
+        raise SystemExit("--output must be inside ml/artifacts/poc/poc-6/<current commit>/")
+    return path
 
 
 def main() -> None:
@@ -422,10 +458,12 @@ def main() -> None:
         raise SystemExit("set NEWS_ENV_FILE=/nonexistent/x.env")
     report = recalculate(args.trial, args.sheets)
     if args.output is not None:
-        with args.output.open("x", encoding="utf-8") as stream:
+        output = private_output(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("x", encoding="utf-8") as stream:
             json.dump(report, stream, sort_keys=True, indent=2)
             stream.write("\n")
-        args.output.chmod(0o600)
+        output.chmod(0o600)
     json.dump({"verified": report["verified"], "checks": report["checks"]}, sys.stdout, indent=2)
     print()
     if not report["verified"]:

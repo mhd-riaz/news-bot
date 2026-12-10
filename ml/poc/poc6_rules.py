@@ -784,8 +784,9 @@ def make_sheets(source: Path, output: Path, inputs: Inputs) -> dict:
         "rule-sheet.csv": csv_bytes(RULE_FIELDS, rule_rows),
         "link-sheet.csv": csv_bytes(LINK_FIELDS, link_rows),
         "grading-guide.txt": (
-            "POC.6 grading. Keep each rule_code and link_code unchanged. Leave a grade blank if you cannot "
-            "judge it, and use note for a short reason. A leading ' on a cell is not part of the text; it only "
+            "POC.6 grading. Keep each rule_code and link_code unchanged. Give every row a grade, and use note for "
+            "a short reason. A blank counts against the bars: it is not a 2, and one blank rule means the F bar "
+            "cannot pass. You can fill blanks before scoring. A leading ' on a cell is not part of the text; it only "
             "stops a spreadsheet from reading the text as a formula.\n"
             "rule-sheet.csv: grade each rule 2 (sensible and useful), 1 (true but obvious), F (a name fragment, "
             "or the same thing named twice, such as 'rahul' and 'gandhi' or 'us' and 'united states') or "
