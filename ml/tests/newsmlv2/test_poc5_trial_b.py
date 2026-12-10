@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import importlib.util
 import itertools
 from pathlib import Path
@@ -84,19 +85,22 @@ def test_trial_b_rejects_insufficient_band_population_and_duplicate_story_ids():
         trial_b.make_sample(loaded)
 
 
-def test_private_sheet_is_blinded_and_records_only_short_display_text(tmp_path, monkeypatch):
+def write_sheet(tmp_path, monkeypatch, story):
     monkeypatch.setattr(trial_b, "ALLOWED", tmp_path)
     loaded = made_up_populations()
     sample = trial_b.make_sample(loaded, seed=7)
-    stories = {story_id: {"headline": f"Headline {story_id}", "publisher": "Example",
-                          "published_at": "2026-12-01T00:00:00+00:00",
-                          "display": f"Short summary for {story_id}"}
-               for story_id in loaded["ids"]}
+    stories = {story_id: story(story_id) for story_id in loaded["ids"]}
     loaded["manifest_path"] = tmp_path / "frozen.json"
     loaded["manifest_path"].write_text("{}")
     loaded["code_commit"] = "test123"
     output = tmp_path / "trial-b"
-    summary = trial_b.save_outputs(output, loaded, sample, stories)
+    return output, trial_b.save_outputs(output, loaded, sample, stories)
+
+
+def test_private_sheet_is_blinded_and_records_only_short_display_text(tmp_path, monkeypatch):
+    output, summary = write_sheet(tmp_path, monkeypatch, lambda story_id: {
+        "headline": f"Headline {story_id}", "publisher": "Example",
+        "published_at": "2026-12-01T00:00:00+00:00", "display": f"Short summary for {story_id}"})
 
     sheet = (output / "grade-sheet.csv").read_text(encoding="utf-8")
     assert len(sheet.splitlines()) == 141
@@ -109,3 +113,24 @@ def test_private_sheet_is_blinded_and_records_only_short_display_text(tmp_path, 
     assert (output / "manifest.json").exists()
     assert (output.stat().st_mode & 0o777) == 0o700
     assert all((output / name).stat().st_mode & 0o077 == 0 for name in summary["files"])
+
+
+def test_sheet_cells_that_a_spreadsheet_could_read_as_a_formula_become_plain_text():
+    for value in ("=SUM(A1)", "+1", "-1", "@cmd", " =1+1", "\t=1+1", "\r=1+1", "\n@x", "\tplain"):
+        assert trial_b.sheet_cell(value) == "'" + value
+    for value in ("", "Plain headline", "A = B", "5 - 3", "2026-12-01T00:00:00+00:00"):
+        assert trial_b.sheet_cell(value) == value
+
+
+def test_every_story_column_in_the_written_sheet_is_escaped(tmp_path, monkeypatch):
+    output, _ = write_sheet(tmp_path, monkeypatch, lambda story_id: {
+        "headline": f'=HYPERLINK("http://example.test","{story_id}")', "publisher": "+Example",
+        "published_at": "-1", "display": f"@SUM({story_id})"})
+
+    with (output / "grade-sheet.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    story_columns = [name for name in trial_b.SHEET_FIELDS if name not in ("pair_code", "grade", "note")]
+    assert len(rows) == 140 and len(story_columns) == 8
+    assert all(row[name].startswith("'") for row in rows for name in story_columns)
+    assert all(row["headline_a"].startswith("'=HYPERLINK(") for row in rows)
+    assert all(row["pair_code"].startswith("pair-") and not row["grade"] and not row["note"] for row in rows)

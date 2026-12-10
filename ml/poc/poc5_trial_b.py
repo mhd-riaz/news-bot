@@ -37,6 +37,8 @@ BAND_POPULATIONS = (27, 1114, 6950, 4302, 2169, 1280, 1055)
 BAND_SAMPLES = (27, 10, 28, 17, 9, 5, 4)
 SHEET_FIELDS = ("pair_code", "headline_a", "publisher_a", "published_at_a", "display_a",
                 "headline_b", "publisher_b", "published_at_b", "display_b", "grade", "note")
+STORY_FIELDS = ("headline", "publisher", "published_at", "display")
+FORMULA_STARTS = ("=", "+", "-", "@")
 
 
 def load_frozen(source: Path, snapshot: Path) -> dict:
@@ -173,6 +175,17 @@ def write_private(path: Path, contents: bytes) -> None:
     path.chmod(0o600)
 
 
+def sheet_cell(value: str) -> str:
+    """A spreadsheet reads a cell that starts with = + - @ (after any whitespace), a tab or a return as a formula. A leading quote makes it plain text."""
+    if value.lstrip().startswith(FORMULA_STARTS) or value[:1] in ("\t", "\r"):
+        return "'" + value
+    return value
+
+
+def sheet_story(story: dict, side: str) -> dict:
+    return {f"{field}_{side}": sheet_cell(story[field]) for field in STORY_FIELDS}
+
+
 def save_outputs(output: Path, loaded: dict, sample: list[dict], stories: dict[str, dict]) -> dict:
     resolved = output.resolve()
     if not resolved.is_relative_to(ALLOWED.resolve()) or resolved == ALLOWED.resolve():
@@ -193,12 +206,8 @@ def save_outputs(output: Path, loaded: dict, sample: list[dict], stories: dict[s
                     "story_ids": [left_id, right_id],
                     "group_ids": [loaded["groups"][item["i"]], loaded["groups"][item["j"]]]})
         left, right = stories[left_id], stories[right_id]
-        sheet_rows.append({
-            "pair_code": item["pair_code"], "headline_a": left["headline"], "publisher_a": left["publisher"],
-            "published_at_a": left["published_at"], "display_a": left["display"],
-            "headline_b": right["headline"], "publisher_b": right["publisher"],
-            "published_at_b": right["published_at"], "display_b": right["display"], "grade": "", "note": "",
-        })
+        sheet_rows.append({"pair_code": item["pair_code"], **sheet_story(left, "a"), **sheet_story(right, "b"),
+                           "grade": "", "note": ""})
 
     text = io.StringIO(newline="")
     writer = csv.DictWriter(text, fieldnames=SHEET_FIELDS, lineterminator="\n")
@@ -210,6 +219,8 @@ def save_outputs(output: Path, loaded: dict, sample: list[dict], stories: dict[s
             "POC.5 Trial B: grade each pair as 2 (same event), 1 (related or a later development), "
             "or 0 (different). Leave grade blank if you cannot judge it; use note for a short reason. "
             "Keep pair_code unchanged. Category, cosine band, cosine score and sample weight are hidden. "
+            "A leading ' on a cell is not part of the story text; it only stops a spreadsheet from "
+            "reading the text as a formula. "
             f"Planned grading session: {GRADE_DATE}.\n"
         ).encode(),
         "pair-key.json": (json.dumps(key, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode(),
