@@ -1,0 +1,279 @@
+{
+  "label": "human-owner",
+  "at": "2026-12-10T11:26:50.685605+00:00",
+  "snapshot_id": "demo-20261210T074758Z",
+  "documents_sha256": "4cf8e799fbd31a6630da9772cf5a28e060ae0405880274a26e9173bfd3f30b14",
+  "fresh_start": "2026-11-10T07:47:58",
+  "interests": {
+    "technology": {
+      "rule": "title matches \\b(technology|tech|software|smartphone|semiconductor|chipmaker|cyber\\w*|data cent(?:re|er)s?)\\b",
+      "fresh_matches": 323,
+      "candidates": [
+        {
+          "id": "01a25ee9-ca2d-7767-9fff-da922ebfd026",
+          "title": "Microsoft, DataOne, Nebuis sued by New Jersey residents over data centre noise",
+          "source_name": "The Hindu \u2014 Science and Technology",
+          "published_at": "2026-12-10T07:12:37+00:00"
+        },
+        {
+          "id": "01a25ee9-af62-7564-9a63-562ed82e70f4",
+          "title": "French lubricant maker Motul looks to tap India's data centre cooling market amid AI infra expansion",
+          "source_name": "The Hindu \u2014 Business",
+          "published_at": "2026-12-10T05:33:27+00:00"
+        },
+        {
+          "id": "01a25ee9-6d1a-77a2-b4ee-acf330f60b97",
+          "title": "Who is Raj Hazra? Indian-origin tech leader betting on quantum computing to transform drug discovery",
+          "source_name": "Livemint \u2014 Companies",
+          "published_at": "2026-12-10T04:46:39+00:00"
+        },
+        {
+          "id": "01a25ee9-6d1a-77d0-a5af-2ff2c7582d07",
+          "title": "Nvidia's delayed 10-Q flags multiple lawsuits and US investigations: What are the allegations against the chipmaker?",
+          "source_name": "Livemint \u2014 Companies",
+          "published_at": "2026-12-10T02:46:14+00:00"
+        },
+        {
+          "id": "01a25ee9-8c12-77bb-8e57-0c790678bcc7",
+          "title": "Abuse of women and girls through tech is increasing, UK attorney general says",
+          "source_name": "The Guardian \u2014 Society",
+          "published_at": "2026-12-09T19:30:06+00:00"
+        },
+        {
+          "id": "01a25ee9-c10a-7f1a-8d23-20d0279b5af0",
+          "title": "NI numbers and account information stolen in Hargreaves Lansdown cyber-attack",
+          "source_name": "BBC News \u2014 Business",
+          "published_at": "2026-12-09T19:19:54+00:00"
+        },
+        {
+          "id": "01a25ee9-c10a-7f03-a9a6-cb05439f787f",
+          "title": "Businesses told to patch systems over vulnerability in Microsoft software",
+          "source_name": "BBC News \u2014 Business",
+          "published_at": "2026-12-09T19:05:08+00:00"
+        },
+        {
+          "id": "01a25ee9-7ed4-7b18-8644-350c0647a7c8",
+          "title": "Hackers access Hargreaves Lansdown client data after cyber-attack",
+          "source_name": "The Guardian \u2014 Business",
+          "published_at": "2026-12-09T17:48:31+00:00"
+        }
+      ]
+    },
+    "ai": {
+      "rule": "title matches \\b(AI|artificial intelligence|OpenAI|ChatGPT|Anthropic|Gemini|chatbots?|LLMs?)\\b",
+      "fresh_matches": 1142,
+      "candidates": [
+        {
+          "id": "01a25ee9-ca2d-778e-a1f5-b01a22ea3ac2",
+          "title": "Decoding the kitchen with data: How an IIIT-Delhi scientist is teaching AI to decode Indian flavours and invent healthier recipes",
+          "source_name": "The Hindu \u2014 Science and Technology",
+          "published_at": "2026-12-10T07:10:55+00:00"
+        },
+        {
+          "id": "01a25ee9-af62-7564-9a63-562ed82e70f4",
+          "title": "French lubricant maker Motul looks to tap India's data centre cooling market amid AI infra expansion",
+          "source_name": "The Hindu \u2014 Business",
+          "published_at": "2026-12-10T05:33:27+00:00"
+        },
+        {
+          "id": "01a25eea-7424-7f2d-9aae-55936d23b617",
+          "title": "IFS taps India's manufacturing push with new partner: How industrial AI fits into India's growth plans",
+          "source_name": "Livemint \u2014 Industry",
+          "published_at": "2026-12-10T05:23:18+00:00"
+        },
+        {
+          "id": "01a25ee9-ca2d-78ba-964a-21938b76f54a",
+          "title": "Australia calls for global response to wave of AI-fuelled hacks",
+          "source_name": "The Hindu \u2014 Science and Technology",
+          "published_at": "2026-12-10T04:50:33+00:00"
+        },
+        {
+          "id": "01a25eea-294e-7c1d-8b84-130c0bd89ef7",
+          "title": "AI skills in demand: IIMs offer specialised courses for professionals, graduates",
+          "source_name": "The Indian Express \u2014 Education",
+          "published_at": "2026-12-10T04:45:15+00:00"
+        },
+        {
+          "id": "01a25ee9-ca2d-794d-9207-82aec33b5b72",
+          "title": "Americans sour on Nvidia CEO Huang, skeptical of AI, poll finds",
+          "source_name": "The Hindu \u2014 Science and Technology",
+          "published_at": "2026-12-10T04:15:08+00:00"
+        },
+        {
+          "id": "01a25ee9-6d1a-785f-8c30-e8d1fcbe02ce",
+          "title": "Oolka raises $45 million led by Bessemer Venture and Prosus to expand AI-led financial services",
+          "source_name": "Livemint \u2014 Companies",
+          "published_at": "2026-12-10T00:31:13+00:00"
+        },
+        {
+          "id": "01a25ee9-7ed4-7bff-a36d-79edf128562b",
+          "title": "Elizabeth Warren suggests jail time for AI executives who 'put people at risk'",
+          "source_name": "The Guardian \u2014 Business",
+          "published_at": "2026-12-09T21:20:38+00:00"
+        }
+      ]
+    },
+    "politics": {
+      "rule": "title matches \\b(election\\w*|parliament|Lok Sabha|Rajya Sabha|politic\\w*|BJP|Congress|senate|cabinet)\\b",
+      "fresh_matches": 1087,
+      "candidates": [
+        {
+          "id": "01a25ee9-d708-742b-bab3-903f1acd0050",
+          "title": "Rajinikanth rubbishes reports of contesting Presidential election, says he will never run for the office",
+          "source_name": "Hindustan Times \u2014 Entertainment",
+          "published_at": "2026-12-10T05:02:13+00:00"
+        },
+        {
+          "id": "01a25ee9-af62-77e1-9653-1462a79573ad",
+          "title": "Union Cabinet approves Sagarmala 2.0 with \u20b98,872.85 crore outlay",
+          "source_name": "The Hindu \u2014 Business",
+          "published_at": "2026-12-09T14:01:54+00:00"
+        },
+        {
+          "id": "01a25eea-7425-7882-a36e-9ef5708690c8",
+          "title": "Sagarmala 2.0 gets Cabinet nod: Where will \u20b98,872 crore go? Who benefits from the 10-year plan? 5 key pillars explained",
+          "source_name": "Livemint \u2014 Industry",
+          "published_at": "2026-12-09T12:18:22+00:00"
+        },
+        {
+          "id": "01a25eea-1cc4-79bd-99c4-3bd2300070d4",
+          "title": "Cabinet approves Rs 5,451 crore railway project to improve connectivity in West Bengal",
+          "source_name": "The Indian Express \u2014 Business",
+          "published_at": "2026-12-09T11:52:08+00:00"
+        },
+        {
+          "id": "01a25ee9-d568-7a8e-8aee-e1e3f6cb3036",
+          "title": "Berlinale 2026 | Iranian filmmaker-activist Mahnaz Mohammadi: 'I'm not making political films'",
+          "source_name": "The Hindu \u2014 Entertainment",
+          "published_at": "2026-12-09T06:49:22+00:00"
+        },
+        {
+          "id": "01a25ee9-d708-7c69-b48b-694f5bbc308e",
+          "title": "Naseeruddin Shah refuses to comment on Delimitation Bill at Mumbai event, says 'this is not a political meeting'",
+          "source_name": "Hindustan Times \u2014 Entertainment",
+          "published_at": "2026-12-09T05:05:04+00:00"
+        },
+        {
+          "id": "01a25eea-1d8b-7932-92a7-f19d8e1da52d",
+          "title": "Javed Akhtar denied Dubai visa despite agreeing not to discuss religion, politics",
+          "source_name": "The Indian Express \u2014 Entertainment",
+          "published_at": "2026-12-09T03:56:26+00:00"
+        },
+        {
+          "id": "01a25ee9-5796-7d4d-8115-82bd5152fdaf",
+          "title": "MPs approve \u00a33bn plan to begin restoration of Houses of Parliament - UK politics live",
+          "source_name": "The Guardian \u2014 Education",
+          "published_at": "2026-12-08T19:56:15+00:00"
+        }
+      ]
+    },
+    "quantum computing": {
+      "rule": "title matches \\bquantum\\b",
+      "fresh_matches": 77,
+      "candidates": [
+        {
+          "id": "01a25ee9-af62-7470-87c0-1eefbd3df167",
+          "title": "Q-SAFE: India's bid to build quantum-safe financial infrastructure ahead of global peers",
+          "source_name": "The Hindu \u2014 Business",
+          "published_at": "2026-12-10T07:06:38+00:00"
+        },
+        {
+          "id": "01a25ee9-6d1a-77a2-b4ee-acf330f60b97",
+          "title": "Who is Raj Hazra? Indian-origin tech leader betting on quantum computing to transform drug discovery",
+          "source_name": "Livemint \u2014 Companies",
+          "published_at": "2026-12-10T04:46:39+00:00"
+        },
+        {
+          "id": "01a25eea-1cc4-7975-85da-d4f98c4bdff3",
+          "title": "Most banks, fintechs are unaware of quantum technology's impact: RBI survey",
+          "source_name": "The Indian Express \u2014 Business",
+          "published_at": "2026-12-09T14:37:34+00:00"
+        },
+        {
+          "id": "01a25ee9-af62-7cbb-a041-82aea1cbe56f",
+          "title": "AI advances add urgency to shift towards quantum-resistant data security",
+          "source_name": "The Hindu \u2014 Business",
+          "published_at": "2026-12-08T09:34:27+00:00"
+        },
+        {
+          "id": "01a25133-3795-77ed-a90d-f0e915bb1add",
+          "title": "Magnetic fields could expose a hidden phase in quantum spin liquids",
+          "source_name": "Phys.org",
+          "published_at": "2026-12-07T15:40:10+00:00"
+        },
+        {
+          "id": "01a2512d-1bae-7ad7-a2d5-44ecebf8e1e9",
+          "title": "Bitcoin vs gold: Should investors sell cryptocurrency and buy gold amid quantum computing security concerns?",
+          "source_name": "Livemint \u2014 Money",
+          "published_at": "2026-12-07T14:40:29+00:00"
+        },
+        {
+          "id": "01a250de-4f11-767d-8c23-305d6c7b13c4",
+          "title": "Why ZuriQ Is Taking a Two-Dimensional Approach to Quantum Computing",
+          "source_name": "Medium \u2014 Data science",
+          "published_at": "2026-12-07T14:02:23+00:00"
+        },
+        {
+          "id": "01a250a6-dcc2-71dc-8cf6-02be0b21311d",
+          "title": "AI threatens encryption, India starts pushing post-quantum cryptography to save banks",
+          "source_name": "India Today",
+          "published_at": "2026-12-07T12:50:50+00:00"
+        }
+      ]
+    },
+    "machine learning": {
+      "rule": "display_text matches \\b(machine learning|deep learning|neural networks?|data scien\\w+)\\b",
+      "fresh_matches": 60,
+      "candidates": [
+        {
+          "id": "01a250de-4f11-7496-b59c-84caec24d050",
+          "title": "The Best Local LLM for Your Mac, R1 in 4.7GB, and 3 More AI Stories",
+          "source_name": "Medium \u2014 Data science",
+          "published_at": "2026-12-07T14:11:01+00:00"
+        },
+        {
+          "id": "01a250fb-8765-742d-8dbe-c9d832db7af4",
+          "title": "pip vs. Poetry vs. uv, Tested: uv Wins Cached Installs at 6.89 Seconds",
+          "source_name": "Towards Data Science",
+          "published_at": "2026-12-07T14:00:00+00:00"
+        },
+        {
+          "id": "01a250de-4f11-783c-bc4a-e325e8c51144",
+          "title": "Week 12 of Learning Data Structures and Algorithms: When the Pieces Started Coming Together",
+          "source_name": "Medium \u2014 Data science",
+          "published_at": "2026-12-07T13:51:52+00:00"
+        },
+        {
+          "id": "01a250de-4f11-79d8-9c84-111c672b9020",
+          "title": "Data Science Is Changing. Learn These 7 Skills Before 2027",
+          "source_name": "Medium \u2014 Data science",
+          "published_at": "2026-12-07T13:45:04+00:00"
+        },
+        {
+          "id": "01a2506f-eed6-7669-9ccf-ec36154c87b6",
+          "title": "MiniMax MFlashKV : Skip GPU, Use SSD for AI model",
+          "source_name": "Medium \u2014 Data science",
+          "published_at": "2026-12-07T12:03:27+00:00"
+        },
+        {
+          "id": "01a2508c-4f98-7cda-8267-19bc31cd06d4",
+          "title": "Graph Memory for Coding Agents, Explained With a Claude Code Plugin",
+          "source_name": "Towards Data Science",
+          "published_at": "2026-12-07T12:00:00+00:00"
+        },
+        {
+          "id": "01a2506f-eed6-79db-a2ed-9a66ef695213",
+          "title": "Your Data Is Only as Good as the Questions You Ask: The Hidden Art of Data Science",
+          "source_name": "Medium \u2014 Data science",
+          "published_at": "2026-12-07T11:50:36+00:00"
+        },
+        {
+          "id": "01a25023-f0b1-74ec-bb17-7e6772aac5ff",
+          "title": "IT Ministry's Bhashini portal offers 30 internship slots with Rs 20,000 monthly stipend",
+          "source_name": "The Indian Express \u2014 Education",
+          "published_at": "2026-12-07T10:19:01+00:00"
+        }
+      ]
+    }
+  }
+}

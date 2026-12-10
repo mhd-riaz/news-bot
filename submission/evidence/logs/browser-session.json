@@ -1,0 +1,118 @@
+{
+ "source": "Direct Chrome DevTools browser-tool observations, transcribed from tool results",
+ "date": "2026-12-10",
+ "url": "http://127.0.0.1:8090/",
+ "context": "submission-new-reader-20261210-1447",
+ "isolation": "A newly named isolated browser context; no existing reader context was cleared or reused",
+ "new_reader": {
+  "observed_at": "2026-12-10T09:17:38.419Z",
+  "afterline_local_storage": {},
+  "heading": "Latest news",
+  "displayed_profile": "0 likes; 0 not interested",
+  "screenshot": "Captured and inspected in tool response during the first run; a later saved capture is listed in saved_captures"
+ },
+ "chosen_interests": {
+  "method": "Checked three real story boxes in Choose interests and clicked Add 3 interests",
+  "synthetic_choices_not_a_real_readers_history": true,
+  "liked": [
+   "01a25ee9-c10b-7415-af6d-dfe991495fee",
+   "01a25ee9-ca2d-7767-9fff-da922ebfd026",
+   "01a25ee9-6f32-75e6-8e7e-491c0be6a353"
+  ],
+  "disliked": [],
+  "viewed": [],
+  "onboarded": true
+ },
+ "personalized_ui_request": {
+  "observed_at": "2026-12-10T09:19:54.992Z",
+  "observation_method": "Temporary fetch observer in this isolated browser page; no application file was changed",
+  "heading": "For you",
+  "input": {
+   "liked": [
+    "01a25ee9-c10b-7415-af6d-dfe991495fee",
+    "01a25ee9-ca2d-7767-9fff-da922ebfd026",
+    "01a25ee9-6f32-75e6-8e7e-491c0be6a353"
+   ],
+   "disliked": [],
+   "viewed": [],
+   "method": "tfidf",
+   "limit": 25,
+   "window": "fresh"
+  },
+  "http_status": 200,
+  "snapshot_id": "demo-20261210T074758Z",
+  "reason": "Based on your selections",
+  "unavailable_ids": [],
+  "returned_ids": [
+   "01a25ee9-ca2d-7969-94be-303504135a9a",
+   "01a243c4-36cc-7400-87b6-dcd829f094d6",
+   "01a23e00-b560-7346-b0eb-135e92b45932",
+   "01a1c685-7b15-76ab-b8a7-dd5f749474d1",
+   "01a20c99-f776-7b62-a204-94490e0a4aea",
+   "01a23d3e-e918-74d9-9122-53dc9678d6a4",
+   "01a24356-5a6e-7b0d-89a4-b15d1e18b771",
+   "01a244a6-59de-7d12-be87-11a745a94519",
+   "01a25ee9-7ed4-7a1f-b318-12d5413c5a6b",
+   "01a2090e-a2c1-7872-a148-9483a8f92dc1",
+   "01a208d4-11c5-7021-9e75-406236eabb41",
+   "01a1ef1d-8295-731f-b19c-48340fbedb88",
+   "01a2421b-6a39-742b-b1fd-9d4ad048ee86",
+   "01a25ee9-c10a-7ea8-b868-51e57363997d",
+   "01a20c61-27d1-7003-b18e-6be03a7af441",
+   "01a1d18a-3443-703a-9364-0e33c6591eb5",
+   "01a2096b-2049-7cc6-ac58-2a650b2eb19c",
+   "01a2099c-8c2a-7673-be76-cc96600ee79b",
+   "01a23fc0-1582-7101-8227-47b107421e78",
+   "01a20c0c-03af-7265-b7f8-44e372140a89",
+   "01a24f87-6247-7481-b0c6-38af884d63ef",
+   "01a1d04a-b173-71a6-847a-787de6699f86",
+   "01a24335-e862-7c83-b144-d7c62043e7b6",
+   "01a2496f-534d-70c0-97ee-95c7cb2cf394",
+   "01a23de5-3f1a-7d1a-a0ff-b720ea7f9f25"
+  ]
+ },
+ "returning_after_reload": {
+  "observed_at": "2026-12-10T09:21:43.240Z",
+  "action": "Reloaded the same isolated browser context",
+  "heading": "For you",
+  "same_three_likes_persisted": true,
+  "disliked": [],
+  "viewed": [],
+  "onboarded": true,
+  "lens": "tfidf",
+  "visible_story_headings": 25,
+  "screenshot": "Captured and inspected in tool response during the first run; a later saved capture is listed in saved_captures",
+  "pass": true
+ },
+ "capture_limitations": [
+  "The first integrated-browser page handle expired. Verification continued in a new Chrome DevTools isolated context.",
+  "On the first run Chrome DevTools refused to save inside this repository. The owner then added this repository as the tool's filesystem root, and the captures below were saved on 2026-12-10.",
+  "Tool settings were changed by the owner, not by the agent. No application file was changed."
+ ],
+ "saved_captures": {
+  "date": "2026-12-10",
+  "tool": "Chrome DevTools MCP take_screenshot and get_network_request on page http://127.0.0.1:8090/",
+  "snapshot_id": "demo-20261210T074758Z",
+  "fresh_empty_history": {
+   "file": "submission/evidence/screenshots/fresh-empty-history.png",
+   "sha256": "77729c3dc3e7799358f51829ad4eff714232c149217b897af7140e44ae1ead73",
+   "state_checked_before_capture": "afterline localStorage empty; profile line showed 0 likes and 0 not interested",
+   "shows": "Latest news front page for a reader with no history"
+  },
+  "for_you_three_interests": {
+   "file": "submission/evidence/screenshots/for-you-three-interests.png",
+   "sha256": "fbc7987817c6ef521d7567dc88b39bded0678eb8673cc409d9ece6b6b60ccf28",
+   "action": "Ticked the same three stories as chosen_interests in Choose interests and clicked Add 3 interests",
+   "state_checked_after_capture": "localStorage key afterline:profile:demo-20261210T074758Z holds the same three liked ids, no dislikes, no viewed, onboarded true",
+   "shows": "For you heading with 3 likes and 0 not interested",
+   "content_rights_note": "The capture includes a publisher's news photo. Crop or blur it before using the image in the PDF or slides."
+  },
+  "for_you_ui_response": {
+   "file": "submission/evidence/logs/for-you-ui-response.json",
+   "sha256": "620629c9a0fcb4192acca3c6d5ae04c81bd4d69d5a55ae89862c363384d67567",
+   "request": "POST /api/v1/recommendations with the same input as personalized_ui_request.input",
+   "returned_items": 25,
+   "same_ids_as_personalized_ui_request": true
+  }
+ }
+}

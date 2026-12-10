@@ -1,0 +1,3395 @@
+{
+  "label": "ai-simulated",
+  "at": "2026-12-10T10:32:13.473112+00:00",
+  "snapshot_id": "demo-20261210T074758Z",
+  "k": 5,
+  "window": "fresh",
+  "personas_sha256": "21d47dd764e30ce49da5eee95efce61178f1318304bcbebe7bed8b0bebba3ec1",
+  "documents_sha256": "4cf8e799fbd31a6630da9772cf5a28e060ae0405880274a26e9173bfd3f30b14",
+  "seed": 20261210,
+  "cold_start_same_for_all_methods": true,
+  "readers": [
+    {
+      "id": "P01",
+      "interest": "Cloud and DevOps engineering",
+      "keywords": [
+        "kubernetes",
+        "docker",
+        "aws",
+        "azure",
+        "devops",
+        "cloud"
+      ],
+      "liked": [
+        "01a24fb2-6dc4-7d6f-b6cd-5ddc978e2a48",
+        "01a24f92-626b-7a92-814a-29bd71164c71",
+        "01a24f23-ac53-767e-a695-a1be27f5cd83"
+      ],
+      "liked_titles": [
+        "AWS Relaunches Amplify as a Full-Stack Platform with Postgres and Agent-Driven Deploys",
+        "Skills That Check the Work: Code Review, Security Audit, Web Audit, and DevOps",
+        "Run SQL on AWS using Amazon Athena"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a24374-e05f-70c1-bdc5-35f448869fc0",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250de-4f11-758b-92df-d004ef7e6cc5",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d40-707e-752e-a589-3f91b2e69359",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a240dd-bc81-727c-a306-20aeaa30e965",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23842-1054-7b47-afac-9ab348031339",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a23d64-d36c-714e-bddc-dbadd803c777",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a249f2-4075-7e10-afdc-88658ad157a6",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f42-bbcf-7d76-9edb-9e222581feda",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a241cb-c776-700a-8bd6-b364ffb62a45",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c0f-44c0-7089-998e-86c1109d420f",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a250de-4f11-758b-92df-d004ef7e6cc5",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d64-d36c-714e-bddc-dbadd803c777",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23cce-e51c-729b-a640-b4a08ee03144",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24374-bbf9-71bf-8309-c1f31d71d7d1",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2327d-5248-7e79-99bf-e8decc273767",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a23cce-e51c-729b-a640-b4a08ee03144",
+        "01a23c0f-44c0-7089-998e-86c1109d420f",
+        "01a250de-4f11-758b-92df-d004ef7e6cc5",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a241cb-c776-700a-8bd6-b364ffb62a45",
+        "01a2327d-5248-7e79-99bf-e8decc273767",
+        "01a240dd-bc81-727c-a306-20aeaa30e965",
+        "01a23842-1054-7b47-afac-9ab348031339",
+        "01a23d40-707e-752e-a589-3f91b2e69359",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a24374-e05f-70c1-bdc5-35f448869fc0",
+        "01a23d64-d36c-714e-bddc-dbadd803c777",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a24374-bbf9-71bf-8309-c1f31d71d7d1",
+        "01a249f2-4075-7e10-afdc-88658ad157a6",
+        "01a24f42-bbcf-7d76-9edb-9e222581feda"
+      ]
+    },
+    {
+      "id": "P02",
+      "interest": "Large language models and AI labs",
+      "keywords": [
+        "llm",
+        "openai",
+        "chatgpt",
+        "gpt",
+        "gemini",
+        "anthropic",
+        "claude"
+      ],
+      "liked": [
+        "01a25ee9-c504-7745-aa4b-beffd42f4c97",
+        "01a25ee9-c10b-7085-95f2-37843c772045",
+        "01a25ee9-c504-7893-b1b2-dc28d8993ce5"
+      ],
+      "liked_titles": [
+        "AI warning from doctors as families blame ChatGPT for sons' deaths",
+        "Anthropic tries to block Claude AI from being used to crack security systems",
+        "Mum blames son's accidental overdose death on ChatGPT"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a23b3b-2980-7ceb-8a94-a75155a17493",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ace-e516-7c31-8a9b-6dd82fa3fee1",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24fa7-8cc5-7876-ad15-6e1d460e5209",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-c504-78ad-9ad5-418729561fad",
+            "group": "6",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23f38-942a-724a-a255-aa1a1e7c758f",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a24bb3-c53f-772e-8f33-45945c6860b6",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ed3-f25f-7d65-8a6b-e30e3beb4244",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f11-9afd-7caf-a2ce-d37ef5ab7f88",
+            "group": "1",
+            "topic": "society_lifestyle",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-d70b-72ad-a9c4-5d62694dcb85",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24d17-021c-7b9f-b9c2-cff431d3bc59",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a2448a-e244-71d2-a23b-5405c5d97fbd",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2300d-d456-767f-8256-7d2c649029d2",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25051-94f4-7c89-9938-96edd66a9896",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d64-d36c-7349-854f-418ccd780c8c",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f11-9afd-7caf-a2ce-d37ef5ab7f88",
+            "group": "1",
+            "topic": "society_lifestyle",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a2300d-d456-767f-8256-7d2c649029d2",
+        "01a23f38-942a-724a-a255-aa1a1e7c758f",
+        "01a25ee9-d70b-72ad-a9c4-5d62694dcb85",
+        "01a24fa7-8cc5-7876-ad15-6e1d460e5209",
+        "01a2448a-e244-71d2-a23b-5405c5d97fbd",
+        "01a24bb3-c53f-772e-8f33-45945c6860b6",
+        "01a24d17-021c-7b9f-b9c2-cff431d3bc59",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a23b3b-2980-7ceb-8a94-a75155a17493",
+        "01a24ed3-f25f-7d65-8a6b-e30e3beb4244",
+        "01a23d64-d36c-7349-854f-418ccd780c8c",
+        "01a25ee9-c504-78ad-9ad5-418729561fad",
+        "01a24f11-9afd-7caf-a2ce-d37ef5ab7f88",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25051-94f4-7c89-9938-96edd66a9896",
+        "01a24ace-e516-7c31-8a9b-6dd82fa3fee1"
+      ]
+    },
+    {
+      "id": "P03",
+      "interest": "Data science and machine learning practice",
+      "keywords": [
+        "data science",
+        "machine learning",
+        "analytics",
+        "data scientist"
+      ],
+      "liked": [
+        "01a25eea-294e-7ee2-809b-92fd652a1103",
+        "01a25eea-294f-700c-98be-cbf2ec0ecb60",
+        "01a2514d-7754-7ea1-9b2c-97c58edd3353"
+      ],
+      "liked_titles": [
+        "Wanted to be a doctor, now she works with data: How a 20-year-old found her calling in analytics",
+        "IIM Nagpur launches blended MBA in Data Science and Management for professionals",
+        "Day #12 of Learning Python for Machine Learning and Data Science"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a2460d-5f12-72f7-96cf-0cf8baa9f225",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a247c8-5cf0-74aa-9804-02ad3aee4e6e",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250fb-8765-742d-8dbe-c9d832db7af4",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23ae2-1291-746a-b088-b25dee124393",
+            "group": "6",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a21225-eaad-77d8-80d6-80d12ccfdd9d",
+            "group": "3",
+            "topic": null,
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a24297-567b-7328-9820-bba24f1a526f",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2506f-eed6-79db-a2ed-9a66ef695213",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1f88d-9279-79c8-a331-f44ca3807c14",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250fb-8765-742d-8dbe-c9d832db7af4",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ce2-0d0b-706d-8172-bbf0d435b625",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a2506f-eed6-79db-a2ed-9a66ef695213",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a243e3-58ad-71ba-892c-2cc340e9cdd6",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250fb-8765-742d-8dbe-c9d832db7af4",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f8b-3c3f-7973-aac8-d6cfc4f5007e",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-1cc4-78e9-8bed-8c145c154584",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a24297-567b-7328-9820-bba24f1a526f",
+        "01a21225-eaad-77d8-80d6-80d12ccfdd9d",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a2460d-5f12-72f7-96cf-0cf8baa9f225",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a25eea-1cc4-78e9-8bed-8c145c154584",
+        "01a250fb-8765-742d-8dbe-c9d832db7af4",
+        "01a247c8-5cf0-74aa-9804-02ad3aee4e6e",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a24f8b-3c3f-7973-aac8-d6cfc4f5007e",
+        "01a2506f-eed6-79db-a2ed-9a66ef695213",
+        "01a1f88d-9279-79c8-a331-f44ca3807c14",
+        "01a23ae2-1291-746a-b088-b25dee124393",
+        "01a243e3-58ad-71ba-892c-2cc340e9cdd6",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a24ce2-0d0b-706d-8172-bbf0d435b625"
+      ]
+    },
+    {
+      "id": "P04",
+      "interest": "Cybersecurity threats and breaches",
+      "keywords": [
+        "ransomware",
+        "vulnerability",
+        "cyberattack",
+        "hackers",
+        "data breach",
+        "malware"
+      ],
+      "liked": [
+        "01a25ee9-c10a-7f03-a9a6-cb05439f787f",
+        "01a25ee9-7ed4-7b18-8644-350c0647a7c8",
+        "01a25ee9-71f0-7c2a-8d9f-85e489fe18b1"
+      ],
+      "liked_titles": [
+        "Businesses told to patch systems over vulnerability in Microsoft software",
+        "Hackers access Hargreaves Lansdown client data after cyber-attack",
+        "Tom Latham plays down Australia's vulnerability amid sandpaper controversy: 'It brings the team closer together'"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a208b8-9320-78bf-8ac9-68d217457e70",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-c10a-7f1a-8d23-20d0279b5af0",
+            "group": "1",
+            "topic": "crime_justice",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a208b9-8347-7021-985d-f4eb603b9be6",
+            "group": "1",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a240d1-d1e6-7dd3-b07a-748e6d0078cb",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250f8-4be1-79ac-86dd-484b050fcf19",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a208b9-8347-7021-985d-f4eb603b9be6",
+            "group": "1",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250fd-12f1-74e9-9d75-09d177465b71",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a22df3-d974-74e3-a61a-20ef8f4ff267",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24076-93ff-7e50-8d3a-29d54b10b602",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b3f-7054-7ed6-bb53-829470ce4ca0",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a243e3-6c03-73b9-8982-3624bfb0686d",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c89-06a5-7721-a365-763d0f9b879d",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ca9-49d4-7ecc-a594-59d3a62699d0",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-ca2d-78ba-964a-21938b76f54a",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b7a-44db-7b7f-a441-b0c72a7345fe",
+            "group": "1",
+            "topic": "crime_justice",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a24076-93ff-7e50-8d3a-29d54b10b602",
+        "01a25ee9-c10a-7f1a-8d23-20d0279b5af0",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a250fd-12f1-74e9-9d75-09d177465b71",
+        "01a208b8-9320-78bf-8ac9-68d217457e70",
+        "01a24ca9-49d4-7ecc-a594-59d3a62699d0",
+        "01a208b9-8347-7021-985d-f4eb603b9be6",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a23c89-06a5-7721-a365-763d0f9b879d",
+        "01a23b7a-44db-7b7f-a441-b0c72a7345fe",
+        "01a25ee9-ca2d-78ba-964a-21938b76f54a",
+        "01a23b3f-7054-7ed6-bb53-829470ce4ca0",
+        "01a22df3-d974-74e3-a61a-20ef8f4ff267",
+        "01a250f8-4be1-79ac-86dd-484b050fcf19",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a240d1-d1e6-7dd3-b07a-748e6d0078cb",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a243e3-6c03-73b9-8982-3624bfb0686d"
+      ]
+    },
+    {
+      "id": "P05",
+      "interest": "Cricket",
+      "keywords": [
+        "cricket",
+        "ipl",
+        "odi",
+        "t20"
+      ],
+      "liked": [
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-71f0-76bc-a8c1-75ab20f3cf5f",
+        "01a25eea-1cb9-758d-987b-abf65fbf5f31"
+      ],
+      "liked_titles": [
+        "Australia v New Zealand: first men's cricket Test, day two - live",
+        "Tendulkar, Kohli's history-makers and Ishan Kishan: Why December 10 holds a special place in Indian cricket",
+        "'My dad's biggest dream was for me to play Test cricket first': Abhishek Sharma"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a1c8fd-2fb2-7ce6-9f09-d4d2db564c86",
+            "group": "3",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-b980-74e3-b6ca-54e7a3b5bccd",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-71f0-7910-8c49-0a0342766ff7",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2401b-0a7e-7d14-b541-643674dddbb9",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23fbf-2acc-79d5-90c9-56689772df99",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a2241a-7b23-7d5c-9bd9-e580323c342b",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a241aa-d02b-7e42-9fd3-bf7f1425ff9c",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2401b-0a7e-7d14-b541-643674dddbb9",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a22c44-4913-7361-a1f0-2804080b4904",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-b980-7720-a639-4f1ca2e83e9e",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a241aa-d02b-7e42-9fd3-bf7f1425ff9c",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a22c44-4913-7361-a1f0-2804080b4904",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24c14-d24f-7f0c-8abb-9c99c6a8fbe4",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a22a60-e9da-7ef5-b70c-b43ad2987381",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f8b-0c53-7c91-959e-b77d4e9b9909",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-b980-7720-a639-4f1ca2e83e9e",
+        "01a23fbf-2acc-79d5-90c9-56689772df99",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a1c8fd-2fb2-7ce6-9f09-d4d2db564c86",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a2241a-7b23-7d5c-9bd9-e580323c342b",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a241aa-d02b-7e42-9fd3-bf7f1425ff9c",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a24f8b-0c53-7c91-959e-b77d4e9b9909",
+        "01a2401b-0a7e-7d14-b541-643674dddbb9",
+        "01a22c44-4913-7361-a1f0-2804080b4904",
+        "01a24c14-d24f-7f0c-8abb-9c99c6a8fbe4",
+        "01a25ee9-71f0-7910-8c49-0a0342766ff7",
+        "01a25ee9-b980-74e3-b6ca-54e7a3b5bccd",
+        "01a22a60-e9da-7ef5-b70c-b43ad2987381"
+      ]
+    },
+    {
+      "id": "P06",
+      "interest": "Football",
+      "keywords": [
+        "premier league",
+        "football",
+        "fifa",
+        "champions league"
+      ],
+      "liked": [
+        "01a25ee9-8532-7601-a181-80c597e76b22",
+        "01a25ee9-5738-7839-8838-0721854a1b51",
+        "01a25ee9-5738-7867-b22c-19caad52f81a"
+      ],
+      "liked_titles": [
+        "Kylian Mbappe breaks Lionel Messi's Champions League record with historic brace against Arsenal",
+        "'All good kid': Cristiano Ronaldo reacts after Al-Nassr teammate denies him 989th goal in AFC Champions League clash",
+        "Liverpool FC vs FC Porto standings: Andoni Iraola's men slip to seventh in UEFA Champions League after 1-2 loss"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a25ee9-8532-7657-b6a9-870a649bb1f3",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d1a-965d-72cc-8ce6-b8b8fe6b40e8",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-991f-7cc9-88a8-44936fbd9641",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2451a-ccf1-7d94-a557-cf97d7c16976",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-9920-756f-98d7-37cfd5a6dc3a",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a25ee9-8532-7657-b6a9-870a649bb1f3",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-af60-7f3a-b8ed-564698fcc200",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-8532-78d8-a49e-6b7a4212274d",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a215c8-fe90-7908-af4d-3e0e8c37199d",
+            "group": "3",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-9920-756f-98d7-37cfd5a6dc3a",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a25ee9-8532-7657-b6a9-870a649bb1f3",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a215c8-fe90-7908-af4d-3e0e8c37199d",
+            "group": "3",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1de61-70a9-749e-96bb-eefbbd4325b7",
+            "group": "3",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d00-33a2-7cb0-94db-aa37153f784f",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-8532-78d8-a49e-6b7a4212274d",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a215c8-fe90-7908-af4d-3e0e8c37199d",
+        "01a23d1a-965d-72cc-8ce6-b8b8fe6b40e8",
+        "01a25ee9-9920-756f-98d7-37cfd5a6dc3a",
+        "01a23d00-33a2-7cb0-94db-aa37153f784f",
+        "01a25ee9-991f-7cc9-88a8-44936fbd9641",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-8532-78d8-a49e-6b7a4212274d",
+        "01a25ee9-af60-7f3a-b8ed-564698fcc200",
+        "01a2451a-ccf1-7d94-a557-cf97d7c16976",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-8532-7657-b6a9-870a649bb1f3",
+        "01a1de61-70a9-749e-96bb-eefbbd4325b7",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a"
+      ]
+    },
+    {
+      "id": "P07",
+      "interest": "Indian stock market",
+      "keywords": [
+        "sensex",
+        "nifty",
+        "stock market"
+      ],
+      "liked": [
+        "01a25ee9-6f32-79ac-a6ca-38c55009521b",
+        "01a25ee9-6f32-7a5a-8051-6ef8445c4ec2",
+        "01a25ee9-6f32-7a84-b380-ec15ea969f7c"
+      ],
+      "liked_titles": [
+        "Fed rate hike impact on Indian stock market: How will Nifty and Bank Nifty react? Check support, resistance levels",
+        "Asia markets stage relief rally after US Fed rate hike; Sensex, Nifty in focus",
+        "Stock market outlook today, 10 Dec:Sensex, Nifty prediction-DJIA, S&amp;P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan cues"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a25ee9-6f32-7c1d-97da-104b8309029e",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24e11-d971-74da-bbe6-12d6d1316aed",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1e782-99f3-7946-bd9c-fce2d641bda6",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23fcd-cfb2-7c0e-9f8f-ed6f3acf6fed",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ef5-365c-7c2e-8a51-5bf18c72aa8a",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a24e11-d971-74da-bbe6-12d6d1316aed",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a249db-5c1b-7dfc-9f3f-52656b89e0a3",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23f5c-48f8-76f7-a93d-a37bddef8ec6",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23fcd-cfb2-7c0e-9f8f-ed6f3acf6fed",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a240e1-b271-7465-99a4-958c86e2d1a4",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a24e11-d971-74da-bbe6-12d6d1316aed",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a249db-5c1b-7dfc-9f3f-52656b89e0a3",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23f5c-48f8-76f7-a93d-a37bddef8ec6",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23fcd-cfb2-7c0e-9f8f-ed6f3acf6fed",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1d4bc-ae36-7b0c-be8d-7ceb0b057c0f",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a1e782-99f3-7946-bd9c-fce2d641bda6",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25ee9-6f32-7c1d-97da-104b8309029e",
+        "01a24e11-d971-74da-bbe6-12d6d1316aed",
+        "01a1d4bc-ae36-7b0c-be8d-7ceb0b057c0f",
+        "01a24ef5-365c-7c2e-8a51-5bf18c72aa8a",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a249db-5c1b-7dfc-9f3f-52656b89e0a3",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a240e1-b271-7465-99a4-958c86e2d1a4",
+        "01a23f5c-48f8-76f7-a93d-a37bddef8ec6",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a23fcd-cfb2-7c0e-9f8f-ed6f3acf6fed"
+      ]
+    },
+    {
+      "id": "P08",
+      "interest": "Startups and venture funding",
+      "keywords": [
+        "startup",
+        "funding round",
+        "venture capital",
+        "unicorn"
+      ],
+      "liked": [
+        "01a25ee9-6d1a-7be0-9016-b0ada867ccbe",
+        "01a25ee9-6d1a-7c08-af88-ea827268da3d",
+        "01a250fe-1cc5-768c-928d-9b7872e3ccf4"
+      ],
+      "liked_titles": [
+        "After Zerodha co-founder Nikhil Kamath abandons plan for Startup City, Karnataka, TN, Andhra leaders welcome investor",
+        "Suryakumar Yadav buys stake in The Sweet Change as startup raises \u20b97.5 crore: 'I felt an immediate connection'",
+        "Rajnath Singh inaugurates Missile Technology Startup Village 'SRIJAN' in Hyderabad"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a25035-55fe-72ab-8b11-310ab27cc141",
+            "group": "3",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f58-b2df-7a23-be9d-5fa4dc073390",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25035-55fd-7e89-bea3-d3fffe878428",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1e496-d56e-74b0-840f-e6fa6c9bb571",
+            "group": "3",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-1cba-7040-a1d9-e96a5e67810c",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a24fe0-1857-76cd-9337-2094975ea8e3",
+            "group": "7",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25035-55fd-7e89-bea3-d3fffe878428",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24a60-1c40-7992-9266-cf075b4e6476",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2012f-9048-7c1d-b0ed-26bf4e6f436e",
+            "group": "4",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25116-d36a-7cf5-a0a1-92b7eb5f0811",
+            "group": "4",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a23ae6-e50a-71bf-acfe-34bef75cba2e",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24173-1bb3-7e41-a50e-025fae86388a",
+            "group": "0",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23f94-2210-77d4-b04a-facd416477f0",
+            "group": "7",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23fbf-2acd-72c0-92bf-d82f5bf42d2d",
+            "group": "1",
+            "topic": "society_lifestyle",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2139b-7a14-76b3-bef5-c7dbfab511eb",
+            "group": "1",
+            "topic": null,
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a2139b-7a14-76b3-bef5-c7dbfab511eb",
+        "01a24fe0-1857-76cd-9337-2094975ea8e3",
+        "01a24173-1bb3-7e41-a50e-025fae86388a",
+        "01a25035-55fe-72ab-8b11-310ab27cc141",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a23fbf-2acd-72c0-92bf-d82f5bf42d2d",
+        "01a2012f-9048-7c1d-b0ed-26bf4e6f436e",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a23ae6-e50a-71bf-acfe-34bef75cba2e",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a24f58-b2df-7a23-be9d-5fa4dc073390",
+        "01a25eea-1cba-7040-a1d9-e96a5e67810c",
+        "01a25116-d36a-7cf5-a0a1-92b7eb5f0811",
+        "01a23f94-2210-77d4-b04a-facd416477f0",
+        "01a1e496-d56e-74b0-840f-e6fa6c9bb571",
+        "01a24a60-1c40-7992-9266-cf075b4e6476",
+        "01a25035-55fd-7e89-bea3-d3fffe878428",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee"
+      ]
+    },
+    {
+      "id": "P09",
+      "interest": "Climate and environment",
+      "keywords": [
+        "climate",
+        "emissions",
+        "heatwave",
+        "pollution"
+      ],
+      "liked": [
+        "01a25ee9-55a4-796b-8a32-825ab50db679",
+        "01a25ee9-ca2d-7a64-a6ac-5921955374aa",
+        "01a25ee9-877f-7d80-b496-3fd847dbcbd4"
+      ],
+      "liked_titles": [
+        "Why this super El Ni\u00f1o is raising new questions about our changing climate",
+        "Ground-level ozone pollution reaches toxic levels across India",
+        "Global carbon emissions from fossil fuel companies hit record high last year, data shows"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a242c4-3a16-72b9-9563-c8918999eb8b",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-55a4-791d-b3c9-d2bf41c249ba",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d1b-81c8-76e2-a40d-9eca53293fe4",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1d413-53a7-76b5-810b-4ae164ad0e4e",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a244fc-93e1-7495-ad98-f28378194220",
+            "group": "0",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a2509b-e27e-7e19-9822-af236ad8ba68",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c9b-5438-7b99-b004-c34b24a7321a",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b63-24f1-717c-9cd4-ba74c93600e4",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23ac2-eb5c-720e-be46-62b4223668ba",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d05-fe43-79f7-830e-9b2f923da300",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a23f70-96ae-729a-b362-52b7264099f8",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a237b3-23e6-7e42-8e0d-259036b937c9",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2509b-e27e-7e19-9822-af236ad8ba68",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250f4-0a4c-764b-918b-9a3461a0dec0",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b63-24f1-717c-9cd4-ba74c93600e4",
+            "group": "5",
+            "topic": "environment_climate",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a244fc-93e1-7495-ad98-f28378194220",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a237b3-23e6-7e42-8e0d-259036b937c9",
+        "01a25ee9-55a4-791d-b3c9-d2bf41c249ba",
+        "01a242c4-3a16-72b9-9563-c8918999eb8b",
+        "01a23d05-fe43-79f7-830e-9b2f923da300",
+        "01a23c9b-5438-7b99-b004-c34b24a7321a",
+        "01a23f70-96ae-729a-b362-52b7264099f8",
+        "01a23d1b-81c8-76e2-a40d-9eca53293fe4",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a23ac2-eb5c-720e-be46-62b4223668ba",
+        "01a250f4-0a4c-764b-918b-9a3461a0dec0",
+        "01a1d413-53a7-76b5-810b-4ae164ad0e4e",
+        "01a23b63-24f1-717c-9cd4-ba74c93600e4",
+        "01a2509b-e27e-7e19-9822-af236ad8ba68",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef"
+      ]
+    },
+    {
+      "id": "P10",
+      "interest": "Space exploration",
+      "keywords": [
+        "isro",
+        "nasa",
+        "spacex",
+        "satellite",
+        "rocket"
+      ],
+      "liked": [
+        "01a25ee9-ca2d-781a-b061-5e6c2952aa68",
+        "01a25ee9-6532-743f-a920-b4f8b353938a",
+        "01a25eea-6259-75d6-bf78-76307e1d3129"
+      ],
+      "liked_titles": [
+        "Resistance mounts to SpaceX Starmind megaconstellation of 1M satellites",
+        "Italy strikes deal with Nasa to build first home for humans on the moon",
+        "After 15-year legal battle, Karnataka High Court clears land acquisition for ISRO's Gaganyaan mission related projects in Devanahalli near Bengaluru"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a241e5-d941-7b27-96e0-153d617d3d67",
+            "group": "1",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b68-a47e-7eef-8a79-9924c13cbeaa",
+            "group": "1",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a21e3a-8f38-7a0f-aaa6-e1fb4fba0da4",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24099-12e9-7683-ae90-b7ea38a0a02c",
+            "group": "5",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a21865-5426-7006-8949-7467362500b9",
+            "group": "1",
+            "topic": null,
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a1d45f-4a98-7080-ad0c-dcfcd742c4e9",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2293b-ecde-742a-8eeb-9c2a77ea33bb",
+            "group": "2",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a242a7-a4e1-72bb-9876-82131df50815",
+            "group": "1",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a241e5-d942-72c3-9e89-8bdedd90b63a",
+            "group": "1",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b68-a47e-7eef-8a79-9924c13cbeaa",
+            "group": "1",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a21865-5426-7006-8949-7467362500b9",
+            "group": "1",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24067-a10d-76ad-81a7-2ff4e52f2451",
+            "group": "1",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a245da-e462-7544-84b5-26eae47419b1",
+            "group": "1",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1d45f-4a98-7080-ad0c-dcfcd742c4e9",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a242a7-a4e1-72bb-9876-82131df50815",
+            "group": "1",
+            "topic": "science_space",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a21e3a-8f38-7a0f-aaa6-e1fb4fba0da4",
+        "01a24099-12e9-7683-ae90-b7ea38a0a02c",
+        "01a24067-a10d-76ad-81a7-2ff4e52f2451",
+        "01a23b68-a47e-7eef-8a79-9924c13cbeaa",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a1d45f-4a98-7080-ad0c-dcfcd742c4e9",
+        "01a241e5-d941-7b27-96e0-153d617d3d67",
+        "01a245da-e462-7544-84b5-26eae47419b1",
+        "01a21865-5426-7006-8949-7467362500b9",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a242a7-a4e1-72bb-9876-82131df50815",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a2293b-ecde-742a-8eeb-9c2a77ea33bb",
+        "01a241e5-d942-72c3-9e89-8bdedd90b63a"
+      ]
+    },
+    {
+      "id": "P11",
+      "interest": "Smartphones and consumer gadgets",
+      "keywords": [
+        "iphone",
+        "smartphone",
+        "android",
+        "pixel",
+        "galaxy"
+      ],
+      "liked": [
+        "01a25138-b3a1-72c8-a30d-7f19eb9ed79e",
+        "01a250fc-e61d-7cb6-83ae-036596614c7b",
+        "01a250c3-ba30-7572-9bde-dbd649e7239d"
+      ],
+      "liked_titles": [
+        "Android 18 Beta 1 released: List of phone eligible for beta testing",
+        "iPhone 18 said to launch soon with 2 big upgrades, iPhone 17 users might not like it",
+        "iPhone 16 Plus hits its lowest price: Details here"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a24022-f4c3-7df3-8f0b-1a182a7200b7",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b7a-41fe-7013-9a93-65ed6049ec94",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24724-78e2-7c08-81d5-bfddf6c456e0",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24801-40c6-70d8-93ee-64c3b2bae83d",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a248e4-5239-7e1e-9d4e-6d3d4579d535",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a248e4-5239-7e1e-9d4e-6d3d4579d535",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2185b-43c8-7ce2-be25-c0bb23df853f",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a240b0-dcaf-715c-bf2e-77e58c5478ea",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24801-40c6-70d8-93ee-64c3b2bae83d",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c3f-535d-793a-986f-65ed24fa049d",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a248e4-5239-7e1e-9d4e-6d3d4579d535",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24bff-2a75-7f2c-ace0-eafa9a1aa5af",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c3f-535d-793a-986f-65ed24fa049d",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b7a-41ff-7a34-9422-837d8ce173e5",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a240b0-dcaf-715c-bf2e-77e58c5478ea",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a24bff-2a75-7f2c-ace0-eafa9a1aa5af",
+        "01a240b0-dcaf-715c-bf2e-77e58c5478ea",
+        "01a24724-78e2-7c08-81d5-bfddf6c456e0",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a24801-40c6-70d8-93ee-64c3b2bae83d",
+        "01a23b7a-41fe-7013-9a93-65ed6049ec94",
+        "01a24022-f4c3-7df3-8f0b-1a182a7200b7",
+        "01a23c3f-535d-793a-986f-65ed24fa049d",
+        "01a2185b-43c8-7ce2-be25-c0bb23df853f",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a248e4-5239-7e1e-9d4e-6d3d4579d535",
+        "01a23b7a-41ff-7a34-9422-837d8ce173e5"
+      ]
+    },
+    {
+      "id": "P12",
+      "interest": "Indian politics",
+      "keywords": [
+        "bjp",
+        "lok sabha",
+        "rajya sabha",
+        "election commission"
+      ],
+      "liked": [
+        "01a25eea-6259-7a6a-972f-4966ff71dfad",
+        "01a25155-ff8f-740e-b289-7434384dee10",
+        "01a25142-c568-73d5-8568-b3246e7152c2"
+      ],
+      "liked_titles": [
+        "Three BJP MLAs, three controversies, and a stormy session in Karnataka",
+        "Delimitation Bill pulls Kuki MLAs to Manipur Assembly after 3 years, BJP calls it 'shared commitment'",
+        "Sharmila accuses BJP of using women's quota to push delimitation"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a24f17-b075-790d-8ad4-44e6b73a8a5c",
+            "group": "7",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250c3-b4e5-78ba-b8d6-cd71ef48593b",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250ef-75b5-7f16-8d39-9b93e2537dc5",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c17-7e4b-7b28-8e46-7ff8b41ece20",
+            "group": "4",
+            "topic": "society_lifestyle",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ee9-e9aa-7d16-a7d8-93ef4dc01273",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a24ffc-92b7-7473-9e89-769f4e2a9038",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b75-1680-7394-ae05-79d0d08d33db",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f8b-3c3f-7b2b-b44b-3516bdab2e3a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23bbd-c76f-7cce-916e-dea2bbd3ca52",
+            "group": "4",
+            "topic": "crime_justice",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c52-16e3-77e0-aa8a-ce3774f672ea",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a24ffc-92b7-7473-9e89-769f4e2a9038",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24c99-916d-7a67-bd4d-6344b94f9445",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23bbd-c76f-7cce-916e-dea2bbd3ca52",
+            "group": "4",
+            "topic": "crime_justice",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b75-1680-7394-ae05-79d0d08d33db",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25055-6848-7a49-bcb9-f8263dfab0d9",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a24f17-b075-790d-8ad4-44e6b73a8a5c",
+        "01a24ee9-e9aa-7d16-a7d8-93ef4dc01273",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a23b75-1680-7394-ae05-79d0d08d33db",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a25055-6848-7a49-bcb9-f8263dfab0d9",
+        "01a23c17-7e4b-7b28-8e46-7ff8b41ece20",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a24f8b-3c3f-7b2b-b44b-3516bdab2e3a",
+        "01a23c52-16e3-77e0-aa8a-ce3774f672ea",
+        "01a24ffc-92b7-7473-9e89-769f4e2a9038",
+        "01a24c99-916d-7a67-bd4d-6344b94f9445",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a250ef-75b5-7f16-8d39-9b93e2537dc5",
+        "01a23bbd-c76f-7cce-916e-dea2bbd3ca52",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a250c3-b4e5-78ba-b8d6-cd71ef48593b"
+      ]
+    },
+    {
+      "id": "P13",
+      "interest": "Health and medicine",
+      "keywords": [
+        "cancer",
+        "vaccine",
+        "disease",
+        "patients"
+      ],
+      "liked": [
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25ee9-c504-79cc-bbf4-ee2d367224f7",
+        "01a25ee9-c504-7d03-8015-bd53f93b4a88"
+      ],
+      "liked_titles": [
+        "Even as gene therapy promises hope, India's sickle cell patients face testing, treatment gaps",
+        "Bowel mesh scandal patients in chronic pain still waiting for treatment",
+        "Bristol student's plea to get meningitis vaccine"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a25017-242c-716b-8f72-c53f8678ec94",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a249aa-7493-79fd-938a-751b9e6acf7d",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c73-f70c-7d19-95c2-e69b2c155781",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-ca2d-7ded-a913-491ef292a3d0",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25099-2807-7b48-8278-9df04f134e58",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a2418c-965b-7a5a-ab68-3385f48ea904",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24bf9-eec6-75a6-a6e4-ff6e6f9fa167",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24955-b12c-79e9-85bd-0b8280592fe6",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2432f-ecea-7063-8721-3f09efd26f31",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25017-242c-72e2-a532-4aeb7aec1797",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a2432f-ecea-7063-8721-3f09efd26f31",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24bf9-eec6-75a6-a6e4-ff6e6f9fa167",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2418c-965b-7a5a-ab68-3385f48ea904",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24955-b12c-79e9-85bd-0b8280592fe6",
+            "group": "5",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1f3e1-edcc-7bd1-a6a5-d7ee072c79d5",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25ee9-ca2d-7ded-a913-491ef292a3d0",
+        "01a24955-b12c-79e9-85bd-0b8280592fe6",
+        "01a1f3e1-edcc-7bd1-a6a5-d7ee072c79d5",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a249aa-7493-79fd-938a-751b9e6acf7d",
+        "01a2418c-965b-7a5a-ab68-3385f48ea904",
+        "01a25017-242c-716b-8f72-c53f8678ec94",
+        "01a24bf9-eec6-75a6-a6e4-ff6e6f9fa167",
+        "01a23c73-f70c-7d19-95c2-e69b2c155781",
+        "01a2432f-ecea-7063-8721-3f09efd26f31",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25099-2807-7b48-8278-9df04f134e58",
+        "01a25017-242c-72e2-a532-4aeb7aec1797",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883"
+      ]
+    },
+    {
+      "id": "P14",
+      "interest": "Cryptocurrency",
+      "keywords": [
+        "bitcoin",
+        "crypto",
+        "blockchain",
+        "ethereum"
+      ],
+      "liked": [
+        "01a25ee9-6f32-77c8-a8e7-62cefedce706",
+        "01a25ee9-7ed5-7057-8fed-24d9d5299bd1",
+        "01a25152-5afa-706c-ac40-2eb6fc7acce9"
+      ],
+      "liked_titles": [
+        "Bitcoin price at $48,953 today; can investors hope for crypto rebound as Fed hike weighs on risky assets? Experts say...",
+        "Datacentre in east London will be financed using crypto firm linked to Donald Trump",
+        "Ethereum Foundation flags BN254 as insecure and urges Tornado Cash withdrawals"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a24037-18b4-7230-bedd-1a50afd07ece",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23bc7-da91-7122-93eb-7e60b95df5ca",
+            "group": "0",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a242c7-af08-7a0a-a20a-3cddf6c184d6",
+            "group": "0",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23ce3-cfcf-7593-92ee-40b1c3394533",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c24-88dc-7167-941b-8b8b01a51e08",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a25049-8868-76af-bad3-ecc9b900a1bf",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24efd-afc8-7464-8fd7-641e1e78cbe3",
+            "group": "0",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24037-18b4-7230-bedd-1a50afd07ece",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2403f-5614-72f8-a5a4-a516961983be",
+            "group": "0",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24110-1478-7e2e-a8a8-f18f61c262c5",
+            "group": "0",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a24d68-7b33-73ee-bc0d-f82407b00143",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24837-48bf-7a59-88bc-a95297bd8010",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24037-18b4-7230-bedd-1a50afd07ece",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c4d-89f4-71d2-a9fb-884d97c5395b",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a242c3-de3d-7a9b-b97c-4d42d5503325",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a24d68-7b33-73ee-bc0d-f82407b00143",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25049-8868-76af-bad3-ecc9b900a1bf",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a23bc7-da91-7122-93eb-7e60b95df5ca",
+        "01a24110-1478-7e2e-a8a8-f18f61c262c5",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a24037-18b4-7230-bedd-1a50afd07ece",
+        "01a242c3-de3d-7a9b-b97c-4d42d5503325",
+        "01a23c24-88dc-7167-941b-8b8b01a51e08",
+        "01a24837-48bf-7a59-88bc-a95297bd8010",
+        "01a242c7-af08-7a0a-a20a-3cddf6c184d6",
+        "01a24efd-afc8-7464-8fd7-641e1e78cbe3",
+        "01a2403f-5614-72f8-a5a4-a516961983be",
+        "01a23c4d-89f4-71d2-a9fb-884d97c5395b",
+        "01a23ce3-cfcf-7593-92ee-40b1c3394533"
+      ]
+    },
+    {
+      "id": "P15",
+      "interest": "Films and streaming",
+      "keywords": [
+        "box office",
+        "bollywood",
+        "netflix",
+        "trailer"
+      ],
+      "liked": [
+        "01a25ee9-d708-7279-801a-00c38dd0d995",
+        "01a25eea-1d8b-7200-871d-3c5f1291aacb",
+        "01a25ee9-f35f-7255-ab83-a6ea3f596b5d"
+      ],
+      "liked_titles": [
+        "Love & War trailer: Ranbir Kapoor, Alia Bhatt and Vicky Kaushal bring fighter jets, friendship and betrayal to Sanjay Leela Bhansali's love triangle",
+        "Love & War Movie Trailer Launch LIVE: Bhansali set to mesmerise fans with Alia, Ranbir, Vicky-starrer",
+        "'Peak Messy Bollywood Is Back': Sara Ali Khan's Alia Bhatt Remark Goes Viral, Ibrahim Wins Fans"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a25ee9-d709-711d-9990-b9d97826d61f",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-f35f-7b3d-8fc6-4643da4caf36",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-d708-7360-afcf-35c00c11562a",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-1d8b-7283-bd3a-ad8c1c571119",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-f35f-73d0-a97b-2dac0a228a2b",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a25ee9-d709-711d-9990-b9d97826d61f",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ac1-71cf-72a7-800f-ce96cc9edf29",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250df-e547-7cd9-a131-aeb93f145521",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24652-36dc-7c5f-8519-55050a360cd8",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23cce-e1de-7e66-bc66-5ce89b7273e8",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a250df-e547-7cd9-a131-aeb93f145521",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f6b-00d5-71da-a96d-e3381568f01d",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-d709-711d-9990-b9d97826d61f",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ac1-71cf-72a7-800f-ce96cc9edf29",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24652-36dc-7c5f-8519-55050a360cd8",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a24652-36dc-7c5f-8519-55050a360cd8",
+        "01a25ee9-f35f-7b3d-8fc6-4643da4caf36",
+        "01a25ee9-d708-7360-afcf-35c00c11562a",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a24ac1-71cf-72a7-800f-ce96cc9edf29",
+        "01a25ee9-f35f-73d0-a97b-2dac0a228a2b",
+        "01a24f6b-00d5-71da-a96d-e3381568f01d",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25eea-1d8b-7283-bd3a-ad8c1c571119",
+        "01a25ee9-d709-711d-9990-b9d97826d61f",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a250df-e547-7cd9-a131-aeb93f145521",
+        "01a23cce-e1de-7e66-bc66-5ce89b7273e8",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee"
+      ]
+    },
+    {
+      "id": "P16",
+      "interest": "Semiconductors and AI chips",
+      "keywords": [
+        "nvidia",
+        "semiconductor",
+        "chipmaker",
+        "tsmc"
+      ],
+      "liked": [
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-ca2d-794d-9207-82aec33b5b72",
+        "01a25ee9-ca2d-7969-94be-303504135a9a"
+      ],
+      "liked_titles": [
+        "What Jensen Huang's $1 Nvidia salary actually means",
+        "Americans sour on Nvidia CEO Huang, skeptical of AI, poll finds",
+        "Nvidia boss Jensen Huang agrees to $1 salary, forfeits $189 million in stock"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a23e00-b560-7346-b0eb-135e92b45932",
+            "group": "0",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a20c99-f776-7b62-a204-94490e0a4aea",
+            "group": "0",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23de5-3f1a-7d1a-a0ff-b720ea7f9f25",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-c10a-7ea8-b868-51e57363997d",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2090e-a2c1-7872-a148-9483a8f92dc1",
+            "group": "0",
+            "topic": null,
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a23d04-c4ff-735f-879b-8330b11d8892",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23e00-b560-7346-b0eb-135e92b45932",
+            "group": "0",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-c10a-7ea8-b868-51e57363997d",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23de5-3f1a-7d1a-a0ff-b720ea7f9f25",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-6d1a-77fe-a6ba-f6ca8e86bdea",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a25ee9-c10a-7ea8-b868-51e57363997d",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23e00-b560-7346-b0eb-135e92b45932",
+            "group": "0",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-6d1a-77fe-a6ba-f6ca8e86bdea",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23e00-b560-765a-b92d-6111d486207f",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d04-c4ff-735f-879b-8330b11d8892",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-c10a-7ea8-b868-51e57363997d",
+        "01a23d04-c4ff-735f-879b-8330b11d8892",
+        "01a23de5-3f1a-7d1a-a0ff-b720ea7f9f25",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-6d1a-77fe-a6ba-f6ca8e86bdea",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a20c99-f776-7b62-a204-94490e0a4aea",
+        "01a23e00-b560-765a-b92d-6111d486207f",
+        "01a23e00-b560-7346-b0eb-135e92b45932",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a2090e-a2c1-7872-a148-9483a8f92dc1",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a"
+      ]
+    },
+    {
+      "id": "P17",
+      "interest": "Programming and open-source software",
+      "keywords": [
+        "python",
+        "rust",
+        "javascript",
+        "github",
+        "open source",
+        "open-source"
+      ],
+      "liked": [
+        "01a2514d-7754-7ea1-9b2c-97c58edd3353",
+        "01a2514d-7755-7244-8676-12c864254f68",
+        "01a250fd-12f1-74e9-9d75-09d177465b71"
+      ],
+      "liked_titles": [
+        "Day #12 of Learning Python for Machine Learning and Data Science",
+        "pyconformal: The One-Stop Python Library for Conformal Prediction",
+        "HashiCorp's keys to the kingdom allegedly nicked in GitHub raid"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a2460d-5f12-72f7-96cf-0cf8baa9f225",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b3d-21c3-7588-b64c-3bd113307ec7",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250fb-8765-742d-8dbe-c9d832db7af4",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2464b-a037-7ead-85de-58796f950886",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a243ae-d100-7034-a89f-6f0665a829a7",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a2460d-5f12-72f7-96cf-0cf8baa9f225",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2506f-eed6-7af5-821b-c2734a357438",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250fb-8765-742d-8dbe-c9d832db7af4",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24fb2-6dc4-7d6f-b6cd-5ddc978e2a48",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24148-155e-7465-bcc4-962da3d7091e",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a23b3d-21c3-704d-a05a-e0b8a6163fd0",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24d68-7b32-7d52-aa68-fe5de49e4f5d",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250fb-8765-742d-8dbe-c9d832db7af4",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23fc5-bc37-7583-b67f-fad1ee35c532",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-6532-7b4e-83fa-852304e9ea1e",
+            "group": "1",
+            "topic": "disaster_accident",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a250fb-8765-742d-8dbe-c9d832db7af4",
+        "01a243ae-d100-7034-a89f-6f0665a829a7",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a2464b-a037-7ead-85de-58796f950886",
+        "01a23b3d-21c3-7588-b64c-3bd113307ec7",
+        "01a2460d-5f12-72f7-96cf-0cf8baa9f225",
+        "01a23b3d-21c3-704d-a05a-e0b8a6163fd0",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a25ee9-6532-7b4e-83fa-852304e9ea1e",
+        "01a24d68-7b32-7d52-aa68-fe5de49e4f5d",
+        "01a23fc5-bc37-7583-b67f-fad1ee35c532",
+        "01a2506f-eed6-7af5-821b-c2734a357438",
+        "01a24148-155e-7465-bcc4-962da3d7091e",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a24fb2-6dc4-7d6f-b6cd-5ddc978e2a48"
+      ]
+    },
+    {
+      "id": "P18",
+      "interest": "War and geopolitics",
+      "keywords": [
+        "ukraine",
+        "gaza",
+        "nato",
+        "kremlin"
+      ],
+      "liked": [
+        "01a25ee9-9920-71f7-be21-da5a93236916",
+        "01a25125-795f-788a-a149-f5d88ee1f24d",
+        "01a25117-672b-7a44-ab30-7941424503df"
+      ],
+      "liked_titles": [
+        "Lewis Hamilton welcomes scrutiny after Elon Musk calls him 'hypocrite' over Gaza remarks",
+        "HC seeks Centre's response on plea by father of man stranded in Ukraine",
+        "'Ukraine has to have its own, on-the-ground independent voice': The Kyiv Independent"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a24f52-490f-7118-968f-25be936edef9",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-1cb9-76b5-a4f3-35118578a615",
+            "group": "6",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1e99a-2da3-79cc-8a9f-320377b63d39",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24914-d7cb-7127-bdc4-9c042235ebe4",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1d2be-c473-7591-be85-c572484c12ae",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a1e100-7501-71db-ba8e-1fafdaa67833",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1e99a-2da3-79cc-8a9f-320377b63d39",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24d33-6060-7496-9991-9ccae491bd5c",
+            "group": "5",
+            "topic": "conflict_war",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23bb1-dee0-784a-8907-23b2db53ed4a",
+            "group": "5",
+            "topic": "conflict_war",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a22470-f7d0-76dc-96c7-a5868e7bcffd",
+            "group": "5",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a1e100-7501-71db-ba8e-1fafdaa67833",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a22470-f7d0-76dc-96c7-a5868e7bcffd",
+            "group": "5",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24d33-6060-7496-9991-9ccae491bd5c",
+            "group": "5",
+            "topic": "conflict_war",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1e99a-2da3-79cc-8a9f-320377b63d39",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2471a-66b2-76c5-b04d-3951893b1c6c",
+            "group": "5",
+            "topic": "conflict_war",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a23bb1-dee0-784a-8907-23b2db53ed4a",
+        "01a24f52-490f-7118-968f-25be936edef9",
+        "01a1d2be-c473-7591-be85-c572484c12ae",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a24d33-6060-7496-9991-9ccae491bd5c",
+        "01a1e99a-2da3-79cc-8a9f-320377b63d39",
+        "01a25eea-1cb9-76b5-a4f3-35118578a615",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a22470-f7d0-76dc-96c7-a5868e7bcffd",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a24914-d7cb-7127-bdc4-9c042235ebe4",
+        "01a2471a-66b2-76c5-b04d-3951893b1c6c",
+        "01a1e100-7501-71db-ba8e-1fafdaa67833",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a"
+      ]
+    },
+    {
+      "id": "P19",
+      "interest": "Electric vehicles",
+      "keywords": [
+        "electric vehicle",
+        "electric vehicles",
+        "tesla",
+        "ev"
+      ],
+      "liked": [
+        "01a25ee9-c10b-70c0-9166-8868ddbf4a63",
+        "01a25ee9-af62-798e-baa7-98d3c4e4e39d",
+        "01a25133-eb96-7ebb-a6bb-ee4b3c11804d"
+      ],
+      "liked_titles": [
+        "Ferrari boss says controversial EV was launched in wrong colour",
+        "LANXESS, ADNOC Distribution team up to support Voyager's foray into EV, aviation",
+        "The $3.5 trillion SpaceX-Tesla megamerger is dead before it even really started"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a2509e-f00a-7b7a-8d0e-0d326bd0b158",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250f4-093c-7667-b560-1c63488204b3",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25081-53b2-764c-915d-b4098990f47e",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2509e-9f9d-70f4-ba15-fbc388861eee",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25088-f4f8-71f1-8136-26c5630876fd",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a23eaa-3e24-77b8-bb47-fedaf3216c4e",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23efe-e6dc-7be0-afd3-8ac30efb552a",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25076-563c-7c4d-bac2-e56ccaa949ea",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2509e-f00a-7b7a-8d0e-0d326bd0b158",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2509e-9f9d-70f4-ba15-fbc388861eee",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a25eea-1cb9-76b5-a4f3-35118578a615",
+            "group": "6",
+            "topic": "sport",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250f5-deac-72c8-9136-a5ff3506bdd0",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-9920-71f7-be21-da5a93236916",
+            "group": "6",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2512b-e242-79de-b20e-c45d2e8cfe81",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23bf2-e206-7570-9ad3-3b243a2c7f1b",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25081-53b2-764c-915d-b4098990f47e",
+        "01a25088-f4f8-71f1-8136-26c5630876fd",
+        "01a2509e-f00a-7b7a-8d0e-0d326bd0b158",
+        "01a23bf2-e206-7570-9ad3-3b243a2c7f1b",
+        "01a23efe-e6dc-7be0-afd3-8ac30efb552a",
+        "01a23eaa-3e24-77b8-bb47-fedaf3216c4e",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a250f5-deac-72c8-9136-a5ff3506bdd0",
+        "01a2512b-e242-79de-b20e-c45d2e8cfe81",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25ee9-9920-71f7-be21-da5a93236916",
+        "01a250f4-093c-7667-b560-1c63488204b3",
+        "01a2509e-9f9d-70f4-ba15-fbc388861eee",
+        "01a25076-563c-7c4d-bac2-e56ccaa949ea",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a25eea-1cb9-76b5-a4f3-35118578a615"
+      ]
+    },
+    {
+      "id": "P20",
+      "interest": "Exams, universities and student careers",
+      "keywords": [
+        "neet",
+        "jee",
+        "university",
+        "students"
+      ],
+      "liked": [
+        "01a25eea-294e-7ad2-9ba8-edbb6a18b08b",
+        "01a25eea-294e-7bd2-a3a6-82bd677767fe",
+        "01a25eea-6b0c-7581-9336-1da165254c11"
+      ],
+      "liked_titles": [
+        "Indian students in limbo after UK cancels Buckinghamshire New University's license; stage protest at campus",
+        "India remains New Zealand's second-largest source of international students as enrolments rise 9%",
+        "VIT Chennai and The Hindu to launch 'Yenippadigal' initiative for T.N. govt. school students"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a25ee9-fe5c-7366-9d4e-0160efcc2381",
+            "group": "3",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1f254-9cab-77ee-8ee9-fb9d6010d120",
+            "group": "0",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d56-4144-7a61-af2a-30865174329b",
+            "group": "6",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f7c-662c-7876-bb3b-d58e39bf883d",
+            "group": "6",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25014-1601-79f4-acd6-cb54fee0ee47",
+            "group": "2",
+            "topic": null,
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a25ee9-fe5c-7366-9d4e-0160efcc2381",
+            "group": "3",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24b4c-a99e-716e-9176-405b45ce7787",
+            "group": "3",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d56-4144-7a61-af2a-30865174329b",
+            "group": "6",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25051-94e5-7619-a267-9393cefccd32",
+            "group": "7",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f7c-662c-7876-bb3b-d58e39bf883d",
+            "group": "6",
+            "topic": "education",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a24b4c-a99e-716e-9176-405b45ce7787",
+            "group": "3",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23129-a48e-7e87-a047-071b472e67a8",
+            "group": "3",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b14-67df-7eb9-86ee-244064021d72",
+            "group": "3",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a245e4-f473-7947-bace-9ee80ac4be0e",
+            "group": "7",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250c8-bc05-7c09-a34f-38419e725d81",
+            "group": "7",
+            "topic": "education",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25014-1601-79f4-acd6-cb54fee0ee47",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a25ee9-fe5c-7366-9d4e-0160efcc2381",
+        "01a250c8-bc05-7c09-a34f-38419e725d81",
+        "01a1f254-9cab-77ee-8ee9-fb9d6010d120",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a23b14-67df-7eb9-86ee-244064021d72",
+        "01a23129-a48e-7e87-a047-071b472e67a8",
+        "01a24b4c-a99e-716e-9176-405b45ce7787",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a23d56-4144-7a61-af2a-30865174329b",
+        "01a24f7c-662c-7876-bb3b-d58e39bf883d",
+        "01a25051-94e5-7619-a267-9393cefccd32",
+        "01a245e4-f473-7947-bace-9ee80ac4be0e",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a"
+      ]
+    }
+  ]
+}

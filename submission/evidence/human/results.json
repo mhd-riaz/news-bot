@@ -1,0 +1,398 @@
+{
+  "label": "human-owner",
+  "grader": "Mohamed Riaz",
+  "warning": "One team member graded these lists. A single-reader check, not a general result.",
+  "at": "2026-12-10T11:56:08.978722+00:00",
+  "snapshot_id": "demo-20261210T074758Z",
+  "k": 5,
+  "profiles": 5,
+  "graded_pairs": 84,
+  "rankings_sha256": "bb5a8243b18c8b5f7833f1e723f488c0b9ec59728f8a6f263853806620961d0f",
+  "grades_sha256": "2cc66dd0822515e13051047627f201faf1aad223ce12e5b70ccee2fd4a4a0492",
+  "summary": {
+    "tfidf": {
+      "precision_at_5": 0.72,
+      "pooled_ndcg_at_5": 0.7755,
+      "profiles": 5
+    },
+    "svd": {
+      "precision_at_5": 0.6,
+      "pooled_ndcg_at_5": 0.6196,
+      "profiles": 5
+    },
+    "neural": {
+      "precision_at_5": 0.68,
+      "pooled_ndcg_at_5": 0.73,
+      "profiles": 5
+    },
+    "cold_start": {
+      "precision_at_5": 0.08,
+      "pooled_ndcg_at_5": 0.0882,
+      "profiles": 5
+    }
+  },
+  "paired_ndcg_differences": {
+    "tfidf_minus_svd_ndcg": {
+      "mean": 0.1559,
+      "wins": 3,
+      "ties": 0,
+      "losses": 2
+    },
+    "tfidf_minus_neural_ndcg": {
+      "mean": 0.0455,
+      "wins": 1,
+      "ties": 1,
+      "losses": 3
+    },
+    "svd_minus_neural_ndcg": {
+      "mean": -0.1104,
+      "wins": 3,
+      "ties": 0,
+      "losses": 2
+    }
+  },
+  "per_profile": {
+    "tfidf": {
+      "technology": {
+        "precision_at_5": 0.6,
+        "pooled_ndcg_at_5": 0.6312
+      },
+      "ai": {
+        "precision_at_5": 0.8,
+        "pooled_ndcg_at_5": 0.8688
+      },
+      "politics": {
+        "precision_at_5": 0.8,
+        "pooled_ndcg_at_5": 0.8688
+      },
+      "quantum computing": {
+        "precision_at_5": 0.8,
+        "pooled_ndcg_at_5": 0.786
+      },
+      "machine learning": {
+        "precision_at_5": 0.6,
+        "pooled_ndcg_at_5": 0.7227
+      }
+    },
+    "svd": {
+      "technology": {
+        "precision_at_5": 0.4,
+        "pooled_ndcg_at_5": 0.4138
+      },
+      "ai": {
+        "precision_at_5": 0.6,
+        "pooled_ndcg_at_5": 0.6608
+      },
+      "politics": {
+        "precision_at_5": 0.2,
+        "pooled_ndcg_at_5": 0.1696
+      },
+      "quantum computing": {
+        "precision_at_5": 1.0,
+        "pooled_ndcg_at_5": 1.0
+      },
+      "machine learning": {
+        "precision_at_5": 0.8,
+        "pooled_ndcg_at_5": 0.8539
+      }
+    },
+    "neural": {
+      "technology": {
+        "precision_at_5": 1.0,
+        "pooled_ndcg_at_5": 1.0
+      },
+      "ai": {
+        "precision_at_5": 0.8,
+        "pooled_ndcg_at_5": 0.9125
+      },
+      "politics": {
+        "precision_at_5": 0.2,
+        "pooled_ndcg_at_5": 0.1461
+      },
+      "quantum computing": {
+        "precision_at_5": 0.8,
+        "pooled_ndcg_at_5": 0.8688
+      },
+      "machine learning": {
+        "precision_at_5": 0.6,
+        "pooled_ndcg_at_5": 0.7227
+      }
+    },
+    "cold_start": {
+      "technology": {
+        "precision_at_5": 0.0,
+        "pooled_ndcg_at_5": 0.1638
+      },
+      "ai": {
+        "precision_at_5": 0.0,
+        "pooled_ndcg_at_5": 0.0
+      },
+      "politics": {
+        "precision_at_5": 0.4,
+        "pooled_ndcg_at_5": 0.2773
+      },
+      "quantum computing": {
+        "precision_at_5": 0.0,
+        "pooled_ndcg_at_5": 0.0
+      },
+      "machine learning": {
+        "precision_at_5": 0.0,
+        "pooled_ndcg_at_5": 0.0
+      }
+    }
+  },
+  "association_rules": {
+    "basket": "Unsupervised story groups of the articles the owner graded 2 for one interest",
+    "baskets": 5,
+    "item_support": {
+      "0": 0.4,
+      "1": 0.6,
+      "2": 0.2,
+      "4": 0.2,
+      "5": 0.6,
+      "6": 0.6
+    },
+    "min_support": 0.1,
+    "min_confidence": 0.5,
+    "min_lift_exclusive": 1.0,
+    "pairs_meeting_support": 7,
+    "kept_rules": [
+      {
+        "if": "2",
+        "then": "4",
+        "support": 0.2,
+        "confidence": 1.0,
+        "lift": 5.0,
+        "baskets_with_both": 1,
+        "kept": true
+      },
+      {
+        "if": "4",
+        "then": "2",
+        "support": 0.2,
+        "confidence": 1.0,
+        "lift": 5.0,
+        "baskets_with_both": 1,
+        "kept": true
+      },
+      {
+        "if": "5",
+        "then": "6",
+        "support": 0.6,
+        "confidence": 1.0,
+        "lift": 1.6667,
+        "baskets_with_both": 3,
+        "kept": true
+      },
+      {
+        "if": "6",
+        "then": "5",
+        "support": 0.6,
+        "confidence": 1.0,
+        "lift": 1.6667,
+        "baskets_with_both": 3,
+        "kept": true
+      },
+      {
+        "if": "0",
+        "then": "5",
+        "support": 0.4,
+        "confidence": 1.0,
+        "lift": 1.6667,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "0",
+        "then": "6",
+        "support": 0.4,
+        "confidence": 1.0,
+        "lift": 1.6667,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "5",
+        "then": "0",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.6667,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "6",
+        "then": "0",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.6667,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "1",
+        "then": "5",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.1111,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "1",
+        "then": "6",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.1111,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "5",
+        "then": "1",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.1111,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "6",
+        "then": "1",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.1111,
+        "baskets_with_both": 2,
+        "kept": true
+      }
+    ],
+    "all_rules_meeting_support": [
+      {
+        "if": "2",
+        "then": "4",
+        "support": 0.2,
+        "confidence": 1.0,
+        "lift": 5.0,
+        "baskets_with_both": 1,
+        "kept": true
+      },
+      {
+        "if": "4",
+        "then": "2",
+        "support": 0.2,
+        "confidence": 1.0,
+        "lift": 5.0,
+        "baskets_with_both": 1,
+        "kept": true
+      },
+      {
+        "if": "5",
+        "then": "6",
+        "support": 0.6,
+        "confidence": 1.0,
+        "lift": 1.6667,
+        "baskets_with_both": 3,
+        "kept": true
+      },
+      {
+        "if": "6",
+        "then": "5",
+        "support": 0.6,
+        "confidence": 1.0,
+        "lift": 1.6667,
+        "baskets_with_both": 3,
+        "kept": true
+      },
+      {
+        "if": "0",
+        "then": "5",
+        "support": 0.4,
+        "confidence": 1.0,
+        "lift": 1.6667,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "0",
+        "then": "6",
+        "support": 0.4,
+        "confidence": 1.0,
+        "lift": 1.6667,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "5",
+        "then": "0",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.6667,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "6",
+        "then": "0",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.6667,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "1",
+        "then": "5",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.1111,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "1",
+        "then": "6",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.1111,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "5",
+        "then": "1",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.1111,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "6",
+        "then": "1",
+        "support": 0.4,
+        "confidence": 0.6667,
+        "lift": 1.1111,
+        "baskets_with_both": 2,
+        "kept": true
+      },
+      {
+        "if": "0",
+        "then": "1",
+        "support": 0.2,
+        "confidence": 0.5,
+        "lift": 0.8333,
+        "baskets_with_both": 1,
+        "kept": false
+      },
+      {
+        "if": "1",
+        "then": "0",
+        "support": 0.2,
+        "confidence": 0.3333,
+        "lift": 0.8333,
+        "baskets_with_both": 1,
+        "kept": false
+      }
+    ]
+  }
+}

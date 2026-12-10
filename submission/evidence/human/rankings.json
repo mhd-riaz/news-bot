@@ -1,0 +1,845 @@
+{
+  "label": "human-owner",
+  "at": "2026-12-10T11:34:42.383848+00:00",
+  "snapshot_id": "demo-20261210T074758Z",
+  "k": 5,
+  "window": "fresh",
+  "likes_sha256": "4966c06cfd63174268202a165c28b3ed12a7b327a292f48ccb8af2efbb8fa8d2",
+  "documents_sha256": "4cf8e799fbd31a6630da9772cf5a28e060ae0405880274a26e9173bfd3f30b14",
+  "seed": 20261211,
+  "profiles": [
+    {
+      "interest": "technology",
+      "liked": [
+        "01a25ee9-af62-7564-9a63-562ed82e70f4",
+        "01a25ee9-6d1a-77a2-b4ee-acf330f60b97",
+        "01a25ee9-8c12-77bb-8e57-0c790678bcc7",
+        "01a25ee9-c10a-7f03-a9a6-cb05439f787f"
+      ],
+      "liked_titles": [
+        "French lubricant maker Motul looks to tap India's data centre cooling market amid AI infra expansion",
+        "Who is Raj Hazra? Indian-origin tech leader betting on quantum computing to transform drug discovery",
+        "Abuse of women and girls through tech is increasing, UK attorney general says",
+        "Businesses told to patch systems over vulnerability in Microsoft software"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a23dd5-5c3a-7a8b-aa95-630a0248f539",
+            "group": "1",
+            "topic": "health",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c02-fdf4-7033-ad8c-c54457cb2433",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a250de-4f11-767d-8c23-305d6c7b13c4",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1f472-8991-7092-8f30-ec2372e03f41",
+            "group": "5",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d5b-c059-7337-84fd-33caa5fb8ce2",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a24e35-bb20-7932-bbf7-b1ec1fe2916d",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1ead0-9084-73df-b01e-0c082cf57c1e",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24fa7-b544-7af5-b30f-8b10865773a8",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24b4c-50f1-7824-ae51-8f996fd635a2",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f19-859c-7481-9ddd-9fd45b1f7190",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a23ede-df91-7734-aee9-266ae81fe08e",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2467b-1ab4-72fc-8bbc-922014ecff58",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23dd3-872f-7abe-9f71-333a279f9682",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a1e3bb-ebaf-7476-bdaa-f9af65c8f984",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24a71-8189-7f09-bc05-f6727b6557d4",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a23dd3-872f-7abe-9f71-333a279f9682",
+        "01a1ead0-9084-73df-b01e-0c082cf57c1e",
+        "01a250de-4f11-767d-8c23-305d6c7b13c4",
+        "01a23d5b-c059-7337-84fd-33caa5fb8ce2",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a2467b-1ab4-72fc-8bbc-922014ecff58",
+        "01a24a71-8189-7f09-bc05-f6727b6557d4",
+        "01a1f472-8991-7092-8f30-ec2372e03f41",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a24e35-bb20-7932-bbf7-b1ec1fe2916d",
+        "01a24fa7-b544-7af5-b30f-8b10865773a8",
+        "01a24f19-859c-7481-9ddd-9fd45b1f7190",
+        "01a23dd5-5c3a-7a8b-aa95-630a0248f539",
+        "01a1e3bb-ebaf-7476-bdaa-f9af65c8f984",
+        "01a23ede-df91-7734-aee9-266ae81fe08e",
+        "01a23c02-fdf4-7033-ad8c-c54457cb2433",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a24b4c-50f1-7824-ae51-8f996fd635a2"
+      ]
+    },
+    {
+      "interest": "ai",
+      "liked": [
+        "01a25ee9-ca2d-778e-a1f5-b01a22ea3ac2",
+        "01a25ee9-af62-7564-9a63-562ed82e70f4",
+        "01a25ee9-ca2d-78ba-964a-21938b76f54a",
+        "01a25ee9-ca2d-794d-9207-82aec33b5b72",
+        "01a25ee9-7ed4-7bff-a36d-79edf128562b"
+      ],
+      "liked_titles": [
+        "Decoding the kitchen with data: How an IIIT-Delhi scientist is teaching AI to decode Indian flavours and invent healthier recipes",
+        "French lubricant maker Motul looks to tap India's data centre cooling market amid AI infra expansion",
+        "Australia calls for global response to wave of AI-fuelled hacks",
+        "Americans sour on Nvidia CEO Huang, skeptical of AI, poll finds",
+        "Elizabeth Warren suggests jail time for AI executives who 'put people at risk'"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a23dd5-5d12-75a1-b760-aef027a3ae94",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-c10b-719a-a768-95ec54c22a5e",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a241ca-d84c-76b6-b6eb-d43bb7715bc7",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24bad-5d72-7e4b-849a-49d4bf5f6a7a",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23dc6-ded3-770c-93f4-943f9a54e283",
+            "group": "0",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a25ee9-6d1a-78ac-ac57-4823b29b13e4",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23dd5-5d12-75a1-b760-aef027a3ae94",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24983-7878-7cbc-883a-809391c59a90",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c43-973b-7a26-a489-6043058d980d",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f11-9afd-7caf-a2ce-d37ef5ab7f88",
+            "group": "1",
+            "topic": "society_lifestyle",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a1f4a0-56e4-7987-9452-c8ef3dff6fd6",
+            "group": "6",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24f11-9afd-7caf-a2ce-d37ef5ab7f88",
+            "group": "1",
+            "topic": "society_lifestyle",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c43-973b-7a26-a489-6043058d980d",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23ede-df91-7734-aee9-266ae81fe08e",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-6d1a-78ac-ac57-4823b29b13e4",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a24bad-5d72-7e4b-849a-49d4bf5f6a7a",
+        "01a241ca-d84c-76b6-b6eb-d43bb7715bc7",
+        "01a23ede-df91-7734-aee9-266ae81fe08e",
+        "01a25ee9-6d1a-78ac-ac57-4823b29b13e4",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a24f11-9afd-7caf-a2ce-d37ef5ab7f88",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-c10b-719a-a768-95ec54c22a5e",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a23c43-973b-7a26-a489-6043058d980d",
+        "01a23dd5-5d12-75a1-b760-aef027a3ae94",
+        "01a23dc6-ded3-770c-93f4-943f9a54e283",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a1f4a0-56e4-7987-9452-c8ef3dff6fd6",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a24983-7878-7cbc-883a-809391c59a90"
+      ]
+    },
+    {
+      "interest": "politics",
+      "liked": [
+        "01a25ee9-af62-77e1-9653-1462a79573ad",
+        "01a25ee9-d568-7a8e-8aee-e1e3f6cb3036"
+      ],
+      "liked_titles": [
+        "Union Cabinet approves Sagarmala 2.0 with \u20b98,872.85 crore outlay",
+        "Berlinale 2026 | Iranian filmmaker-activist Mahnaz Mohammadi: 'I'm not making political films'"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a25eea-1cc4-79bd-99c4-3bd2300070d4",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a22cec-bde7-75ee-831c-ef236ce7dc43",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2174f-02e2-7a32-8c35-77a3086f3c72",
+            "group": "4",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23d00-5a17-7cad-8716-468dee4eba8e",
+            "group": "2",
+            "topic": "society_lifestyle",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-294e-7dc2-8a40-46cfd28a2f46",
+            "group": "7",
+            "topic": "education",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a210ed-b6f1-7604-bc1f-cdef424c231f",
+            "group": "4",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-d568-7bc3-a5d8-1ab553b2ad5a",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a22cec-bde7-75ee-831c-ef236ce7dc43",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2080f-34ac-7715-abcb-7797f6a87052",
+            "group": "1",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c21-9052-7cb2-a8e5-4ea6ceceac5a",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a25eea-1d8b-76ae-bf01-d035eb882759",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ebf-332e-7726-b57b-3fc2d9ce90cb",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23e74-8a30-7b45-85bb-c429157fd631",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-6b0c-7ab6-b46c-a533726e48f5",
+            "group": "4",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-d709-72f4-b364-7529ec6f09b9",
+            "group": "1",
+            "topic": "entertainment_arts",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25eea-294e-7dc2-8a40-46cfd28a2f46",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a25ee9-d568-7bc3-a5d8-1ab553b2ad5a",
+        "01a25eea-6b0c-7ab6-b46c-a533726e48f5",
+        "01a23d00-5a17-7cad-8716-468dee4eba8e",
+        "01a25ee9-d709-72f4-b364-7529ec6f09b9",
+        "01a23c21-9052-7cb2-a8e5-4ea6ceceac5a",
+        "01a24ebf-332e-7726-b57b-3fc2d9ce90cb",
+        "01a25eea-1cc4-79bd-99c4-3bd2300070d4",
+        "01a25eea-1d8b-76ae-bf01-d035eb882759",
+        "01a2080f-34ac-7715-abcb-7797f6a87052",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a210ed-b6f1-7604-bc1f-cdef424c231f",
+        "01a2174f-02e2-7a32-8c35-77a3086f3c72",
+        "01a22cec-bde7-75ee-831c-ef236ce7dc43",
+        "01a23e74-8a30-7b45-85bb-c429157fd631",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee"
+      ]
+    },
+    {
+      "interest": "quantum computing",
+      "liked": [
+        "01a25ee9-af62-7470-87c0-1eefbd3df167",
+        "01a25ee9-6d1a-77a2-b4ee-acf330f60b97",
+        "01a25eea-1cc4-7975-85da-d4f98c4bdff3",
+        "01a25ee9-af62-7cbb-a041-82aea1cbe56f",
+        "01a25133-3795-77ed-a90d-f0e915bb1add",
+        "01a2512d-1bae-7ad7-a2d5-44ecebf8e1e9",
+        "01a250de-4f11-767d-8c23-305d6c7b13c4",
+        "01a250a6-dcc2-71dc-8cf6-02be0b21311d"
+      ],
+      "liked_titles": [
+        "Q-SAFE: India's bid to build quantum-safe financial infrastructure ahead of global peers",
+        "Who is Raj Hazra? Indian-origin tech leader betting on quantum computing to transform drug discovery",
+        "Most banks, fintechs are unaware of quantum technology's impact: RBI survey",
+        "AI advances add urgency to shift towards quantum-resistant data security",
+        "Magnetic fields could expose a hidden phase in quantum spin liquids",
+        "Bitcoin vs gold: Should investors sell cryptocurrency and buy gold amid quantum computing security concerns?",
+        "Why ZuriQ Is Taking a Two-Dimensional Approach to Quantum Computing",
+        "AI threatens encryption, India starts pushing post-quantum cryptography to save banks"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a24ac6-6de7-7cb5-b43f-b3c884582627",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2403f-5614-72f8-a5a4-a516961983be",
+            "group": "0",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a244c3-a58b-7a57-ace3-73eb1bb21a2a",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c02-fdf4-7033-ad8c-c54457cb2433",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23bea-521e-7d6d-9be4-6506e3f35db1",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a24ac6-6de7-7cb5-b43f-b3c884582627",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23bea-521e-7d6d-9be4-6506e3f35db1",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23b9a-fc58-7352-8550-09ba5ed7abc0",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24a6a-2dea-74af-8695-0690c9ec3a3a",
+            "group": "6",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c02-fdf4-7033-ad8c-c54457cb2433",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a23c02-fdf4-7033-ad8c-c54457cb2433",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23bea-521e-7d6d-9be4-6506e3f35db1",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23cb4-f8f0-7cb5-bc23-e51b63168e0b",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24ac6-6de7-7cb5-b43f-b3c884582627",
+            "group": "6",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a2403f-5614-72f8-a5a4-a516961983be",
+            "group": "0",
+            "topic": "business_economy",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a23b9a-fc58-7352-8550-09ba5ed7abc0",
+        "01a23bea-521e-7d6d-9be4-6506e3f35db1",
+        "01a23cb4-f8f0-7cb5-bc23-e51b63168e0b",
+        "01a244c3-a58b-7a57-ace3-73eb1bb21a2a",
+        "01a24ac6-6de7-7cb5-b43f-b3c884582627",
+        "01a23c02-fdf4-7033-ad8c-c54457cb2433",
+        "01a24a6a-2dea-74af-8695-0690c9ec3a3a",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a2403f-5614-72f8-a5a4-a516961983be",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee"
+      ]
+    },
+    {
+      "interest": "machine learning",
+      "liked": [
+        "01a250de-4f11-7496-b59c-84caec24d050",
+        "01a250fb-8765-742d-8dbe-c9d832db7af4",
+        "01a250de-4f11-783c-bc4a-e325e8c51144",
+        "01a250de-4f11-79d8-9c84-111c672b9020",
+        "01a2506f-eed6-7669-9ccf-ec36154c87b6",
+        "01a2508c-4f98-7cda-8267-19bc31cd06d4",
+        "01a2506f-eed6-79db-a2ed-9a66ef695213",
+        "01a25023-f0b1-74ec-bb17-7e6772aac5ff"
+      ],
+      "liked_titles": [
+        "The Best Local LLM for Your Mac, R1 in 4.7GB, and 3 More AI Stories",
+        "pip vs. Poetry vs. uv, Tested: uv Wins Cached Installs at 6.89 Seconds",
+        "Week 12 of Learning Data Structures and Algorithms: When the Pieces Started Coming Together",
+        "Data Science Is Changing. Learn These 7 Skills Before 2027",
+        "MiniMax MFlashKV : Skip GPU, Use SSD for AI model",
+        "Graph Memory for Coding Agents, Explained With a Claude Code Plugin",
+        "Your Data Is Only as Good as the Questions You Ask: The Hidden Art of Data Science",
+        "IT Ministry's Bhashini portal offers 30 internship slots with Rs 20,000 monthly stipend"
+      ],
+      "rankings": {
+        "tfidf": [
+          {
+            "id": "01a24a61-072a-7934-b411-40b0a1309500",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a231b6-27e8-779a-85e9-af9b1383d878",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-294f-700c-98be-cbf2ec0ecb60",
+            "group": "1",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a21225-eaad-77d8-80d6-80d12ccfdd9d",
+            "group": "3",
+            "topic": null,
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23c07-ee32-7d6e-9fa4-a630bc41cc1d",
+            "group": "6",
+            "topic": "education",
+            "reason": "Based on your selections"
+          }
+        ],
+        "svd": [
+          {
+            "id": "01a24a61-072a-7934-b411-40b0a1309500",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a243e3-58ad-71ba-892c-2cc340e9cdd6",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-294f-700c-98be-cbf2ec0ecb60",
+            "group": "1",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23e03-2380-7bd8-be3d-ed07c1e441fc",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a242cb-9195-77c6-ba7c-a1e719102acb",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          }
+        ],
+        "neural": [
+          {
+            "id": "01a2459e-85f7-7773-a565-10f6caa32462",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a24bad-5d73-7353-8fde-3888c5a1e9d7",
+            "group": "1",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25eea-294f-700c-98be-cbf2ec0ecb60",
+            "group": "1",
+            "topic": "education",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a23e03-2380-7bd8-be3d-ed07c1e441fc",
+            "group": "5",
+            "topic": "technology",
+            "reason": "Based on your selections"
+          },
+          {
+            "id": "01a25ee9-6532-7b81-bf3d-5df2a03cd339",
+            "group": "1",
+            "topic": "society_lifestyle",
+            "reason": "Based on your selections"
+          }
+        ],
+        "cold_start": [
+          {
+            "id": "01a25ee9-c10b-7415-af6d-dfe991495fee",
+            "group": "0",
+            "topic": "technology",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-7665-b149-460e178be8f3",
+            "group": "5",
+            "topic": "health",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-991f-7b94-81a8-fe8fec382883",
+            "group": "3",
+            "topic": "sport",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+            "group": "2",
+            "topic": "business_economy",
+            "reason": "Newest verified news"
+          },
+          {
+            "id": "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+            "group": "4",
+            "topic": "politics",
+            "reason": "Newest verified news"
+          }
+        ]
+      },
+      "blind_pool": [
+        "01a24a61-072a-7934-b411-40b0a1309500",
+        "01a23c07-ee32-7d6e-9fa4-a630bc41cc1d",
+        "01a21225-eaad-77d8-80d6-80d12ccfdd9d",
+        "01a25ee9-6d1a-76a8-91ef-db98613288ef",
+        "01a2459e-85f7-7773-a565-10f6caa32462",
+        "01a25ee9-991f-7b94-81a8-fe8fec382883",
+        "01a25ee9-6532-7b81-bf3d-5df2a03cd339",
+        "01a25ee9-c10b-7415-af6d-dfe991495fee",
+        "01a231b6-27e8-779a-85e9-af9b1383d878",
+        "01a25ee9-ca2d-76bb-a995-21502aae5b0a",
+        "01a23e03-2380-7bd8-be3d-ed07c1e441fc",
+        "01a24bad-5d73-7353-8fde-3888c5a1e9d7",
+        "01a242cb-9195-77c6-ba7c-a1e719102acb",
+        "01a25ee9-ca2d-7665-b149-460e178be8f3",
+        "01a25eea-294f-700c-98be-cbf2ec0ecb60",
+        "01a243e3-58ad-71ba-892c-2cc340e9cdd6"
+      ]
+    }
+  ]
+}

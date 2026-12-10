@@ -1,0 +1,1008 @@
+{
+  "schema_version": 1,
+  "reviewed_commit": "4ad254dda04ddf6c833f6cd0c141354df78195a1",
+  "collected_on": "2026-12-10",
+  "approval": "approved_for_phase_3_4_build",
+  "rules": [
+    "A null value means unavailable, never zero.",
+    "Do not combine classifier, clustering, reconstruction and ranking measures.",
+    "Saved measurements are not newly run experiments.",
+    "Historical documentation-only ranking numbers are excluded from verified comparisons.",
+    "No current recommendation-quality winner is established.",
+    "AI-simulated results live only in ai_simulated_evaluation and are never merged with real-reader, human or classifier metrics. The repository keeps the full AI-simulated label; the PDF and PPT use 'Simulated-reader study' and disclose the AI source once, as set in submission_disclosure."
+  ],
+  "live_demo": {
+    "evidence_ids": [
+      "EV-DEMO-01",
+      "EV-DEMO-02",
+      "EV-DEMO-03"
+    ],
+    "provenance": "newly_run",
+    "source": "submission/evidence/logs/local-demo.json",
+    "observed_at": "2026-12-10T09:21:38.912780+00:00",
+    "snapshot_id": "demo-20261210T074758Z",
+    "articles": 30000,
+    "fresh_articles": 17123,
+    "archive_articles": 12877,
+    "yesterday_articles": 482,
+    "edition_date": "2026-12-09",
+    "timezone": "Asia/Kolkata",
+    "counts_note": "Request-time counts, not fixed properties of the snapshot.",
+    "default_method": "tfidf",
+    "health_routes_passed": 4,
+    "scenarios_passed": 6,
+    "scenario_count": 6,
+    "returned_counts": {
+      "new_reader_no_history": 25,
+      "returning_reader_tfidf": 25,
+      "returning_reader_svd": 25,
+      "returning_reader_neural": 25,
+      "returning_reader_repeat_tfidf": 25,
+      "new_reader_yesterday": 10
+    },
+    "returning_ui_selected_likes": 3,
+    "classification_status_missing_in_returned_rows": {
+      "returning_reader_tfidf": 11,
+      "returning_reader_svd": 12,
+      "returning_reader_neural": 11
+    },
+    "classification_note": "These rows lacked classification_status in the reader response. This is not a corpus-wide estimate.",
+    "ranking_quality_evaluation": false
+  },
+  "current_recommender_quality": {
+    "evidence_id": "EV-EVAL-01",
+    "snapshot_id": "demo-20261210T074758Z",
+    "provenance": "unavailable",
+    "evaluated": false,
+    "reporting_cutoff_k": 5,
+    "cutoff_note": "The existing evaluator reports K=5. No current labelled ranking evaluation was run at this cutoff.",
+    "methods": {
+      "tfidf": {
+        "precision_at_5": null,
+        "recall_at_5": null,
+        "ndcg_at_5": null
+      },
+      "svd": {
+        "precision_at_5": null,
+        "recall_at_5": null,
+        "ndcg_at_5": null
+      },
+      "neural": {
+        "precision_at_5": null,
+        "recall_at_5": null,
+        "ndcg_at_5": null
+      }
+    },
+    "reason": "No current frozen ranking cases with relevance judgements are available. Recall also needs the total relevant candidate set. A working demo and reconstruction loss cannot supply these labels.",
+    "newly_judged_cases": 0
+  },
+  "recommender_saved_training": {
+    "evidence_id": "EV-MODEL-01",
+    "provenance": "saved_artifact_inspected",
+    "source": "ml/artifacts/recommender/demo-20261210T074758Z/training.json",
+    "source_sha256": "75f0a9359cae6a57844855de75a2aca2749fe09312abbeab00009a2696fe2406",
+    "snapshot_id": "demo-20261210T074758Z",
+    "articles": 30000,
+    "story_groups": 29845,
+    "train_articles": 23997,
+    "validation_articles": 6003,
+    "split": "groups wholly before chronological 80% cutoff train; crossing groups validate",
+    "split_boundary": "2026-12-05T18:39:23.190000+00:00",
+    "vocabulary": 25000,
+    "svd_dimensions": 256,
+    "svd_explained_variance": 0.18322685360908508,
+    "seed": 20260823,
+    "architecture": [
+      256,
+      128,
+      64,
+      128,
+      256
+    ],
+    "parameters": 82496,
+    "noise_standard_deviation": 0.05,
+    "epochs": 30,
+    "baseline_seconds": 143.57,
+    "training_seconds": 9.05,
+    "train_reconstruction_mse_final_logged_epoch": 0.5549293160438538,
+    "validation_reconstruction_mse_final_logged_epoch": 0.4376599192619324,
+    "loss_definition": "Last entries in the saved epoch loss arrays. Mean squared reconstruction error on standardized SVD inputs, not ranking relevance or an independent test score.",
+    "recorded_documents_sha256": "4cf8e799fbd31a6630da9772cf5a28e060ae0405880274a26e9173bfd3f30b14",
+    "corpus_digest_recomputed_in_this_phase": false,
+    "ranking_quality_evaluation": false
+  },
+  "classifier_saved_ai_label_test": {
+    "evidence_id": "EV-CLASSIFIER-01",
+    "provenance": "saved_artifact_inspected",
+    "source": "ml/models/classifier/v4-ai-072b01a9ceaf/manifest.json",
+    "source_sha256": "391eb9c06cee88f5fe8c616bf48fbbba025aecedacbb81c14b310d54d07eb6dd",
+    "model_id": "v4-ai-072b01a9ceaf-hybrid_svc",
+    "total_labels": 8594,
+    "development_articles": 6875,
+    "test_articles": 1719,
+    "classes": 13,
+    "label_provenance": "AI-generated, not human-validated gold labels",
+    "split": "Stratified 80/20, not temporal; model selection used development data",
+    "selection_cv_folds": 5,
+    "selection_cv_repeats": 3,
+    "seed": 20261110,
+    "macro_f1": 0.8246,
+    "recorded_macro_f1_interval_95": [
+      0.8056,
+      0.8442
+    ],
+    "accuracy": 0.829,
+    "coverage": 1.0,
+    "definition": "Macro-F1 averages the per-class balance of precision and recall across the 13 classes. Accuracy is the share agreeing with the AI test labels.",
+    "recorded_label_dataset_sha256": "c4759756007c2a647bad4d6e60adfe475d5af75b729dfafbd8ebb0631e793860",
+    "dataset_digest_recomputed_in_this_phase": false,
+    "prior_semester_artifact_identity_verified": false,
+    "ranking_quality_evaluation": false
+  },
+  "historical_documentation_only": {
+    "evidence_id": "EV-HISTORY-01",
+    "provenance": "reported_in_documentation_original_artifacts_missing",
+    "source": "docs/project/recommender-results.md",
+    "source_lines": "27-48,76-123",
+    "chart_eligible_as_verified_comparison": false,
+    "snapshot_id": "stories-002",
+    "articles": 20000,
+    "publishers": 40,
+    "cut": "2026-10-22T18:00:00Z",
+    "representation_train_articles": 16000,
+    "representation_validation_articles": 4000,
+    "split_warning": "The representation split is not a held-out ranking-quality split.",
+    "k": 5,
+    "current_evaluator_seed": 20260823,
+    "seed_warning": "This is the seed in the reviewed evaluator, not proof of the missing historical run's state.",
+    "protocol": {
+      "query_pool": "Whole indexed snapshot, not validation-only",
+      "article_query_cases": 30,
+      "maximum_headline_only_cases": 5,
+      "artificial_profile_cases": 10,
+      "likes_per_artificial_profile": 3,
+      "candidate_setup": "The same indexed catalog for all three methods, self/history/story-group exclusions and publisher diversity; top-5 lists pooled and shuffled for grading",
+      "useful_precision_at_5": "Count of grade-2 results divided by 5, averaged across cases",
+      "pooled_ndcg_at_5": "Discounted gains 2^grade-1, divided by the ideal ordering of each case's pooled retrieved candidates, not the whole corpus"
+    },
+    "human_pilot": {
+      "cases": 2,
+      "pooled_pairs": 20,
+      "grader": "Documentation says 'the user'; distinct human grader count not independently verified",
+      "methods": {
+        "tfidf": {
+          "useful_precision_at_5": 0.8,
+          "pooled_ndcg_at_5": 0.9349
+        },
+        "svd": {
+          "useful_precision_at_5": 0.7,
+          "pooled_ndcg_at_5": 0.6596
+        },
+        "neural": {
+          "useful_precision_at_5": 0.6,
+          "pooled_ndcg_at_5": 0.5755
+        }
+      }
+    },
+    "ai_proxy": {
+      "cases": 40,
+      "pooled_pairs": 437,
+      "label_provenance": "One AI assessment pass, not human ground truth",
+      "human_grade_matches": 8,
+      "overlapping_human_grades": 20,
+      "methods": {
+        "tfidf": {
+          "useful_precision_at_5": 0.565,
+          "pooled_ndcg_at_5": 0.8526
+        },
+        "svd": {
+          "useful_precision_at_5": 0.48,
+          "pooled_ndcg_at_5": 0.7375
+        },
+        "neural": {
+          "useful_precision_at_5": 0.38,
+          "pooled_ndcg_at_5": 0.6435
+        }
+      }
+    },
+    "category_proxy": {
+      "queries": 100,
+      "candidate_articles": 692,
+      "label_source": "Old classifier training labels",
+      "definition": "Same-category share among top-5 results, not reader relevance",
+      "same_category_at_5": {
+        "tfidf": 0.58,
+        "svd": 0.656,
+        "neural": 0.624
+      }
+    },
+    "missing_artifact_directory": "ml/artifacts/recommender/stories-002",
+    "missing_category_proxy_prerequisite": "ml/data/snapshots/v2-001/articles.parquet"
+  },
+  "offline_poc3_clustering": {
+    "evidence_id": "EV-POC-03",
+    "provenance": "saved_artifact_inspected",
+    "source": "ml/artifacts/poc/poc-3/dba5e36/rescored/result.json",
+    "source_sha256": "a2569970567e88354c5879350a2678acc9e4ec156cd76df665dd91b66adf8afa",
+    "status": "overall_gate_not_met",
+    "used_in_live_reader": false,
+    "clusters": 8,
+    "kmeans_n_init": 10,
+    "seeds": 10,
+    "seed_range_inclusive": [
+      20261207,
+      20261216
+    ],
+    "silhouette_sample_articles": 6000,
+    "bootstrap_draws_over_seeds": 10000,
+    "definitions": {
+      "seed_ari_mean": "Mean pairwise adjusted Rand agreement between seed runs; not accuracy against human topics",
+      "wcss_mean": "Mean within-cluster sum of squared distances; smaller is more compact for the same representation and sample",
+      "silhouette_mean": "Mean within-cluster versus other-cluster separation using Euclidean distance on saved neural vectors"
+    },
+    "snapshots": [
+      {
+        "id": "stories-local-20261122T105200Z",
+        "articles": 20000,
+        "minibatch": {
+          "seed_ari_mean": 0.39652941871937686,
+          "wcss_mean": 17082.544670411775,
+          "silhouette_mean": 0.047060221806168555
+        },
+        "kmeans": {
+          "seed_ari_mean": 0.8500162355862241,
+          "wcss_mean": 16892.770562070178,
+          "silhouette_mean": 0.05119848474860191
+        }
+      },
+      {
+        "id": "demo-20261124T082508Z",
+        "articles": 30000,
+        "minibatch": {
+          "seed_ari_mean": 0.3996518587691523,
+          "wcss_mean": 25624.841327939965,
+          "silhouette_mean": 0.046313891932368276
+        },
+        "kmeans": {
+          "seed_ari_mean": 0.9136222559117245,
+          "wcss_mean": 25365.545926144692,
+          "silhouette_mean": 0.05152717009186745
+        }
+      },
+      {
+        "id": "demo-20261124T084052Z",
+        "articles": 30000,
+        "minibatch": {
+          "seed_ari_mean": 0.5156211255300607,
+          "wcss_mean": 25383.05614152029,
+          "silhouette_mean": 0.051608958095312116
+        },
+        "kmeans": {
+          "seed_ari_mean": 0.9473328919923407,
+          "wcss_mean": 25162.004463358135,
+          "silhouette_mean": 0.05361001081764698
+        }
+      }
+    ],
+    "rebuild": {
+      "shared_articles": 18096,
+      "kmeans_ari_mean": 0.36215556906966084,
+      "required_minimum_ari": 0.8,
+      "kmeans_matched_group_change_share_mean": 0.4195015473032714,
+      "allowed_maximum_change_share": 0.1
+    },
+    "comparison_limit": "Compare paired algorithms within each saved snapshot. These are clustering measures, not recommendation-quality gains."
+  },
+  "offline_poc5_event_grouping": {
+    "evidence_id": "EV-POC-05",
+    "provenance": "saved_artifact_inspected",
+    "source": "ml/artifacts/poc/poc-5/6ba8335/trial/result.json",
+    "source_sha256": "e7f2a14bef93b94bc062304a18216a5a731d8fb17360cdfa594fd4340e4033cc",
+    "used_in_live_reader": false,
+    "status": "offline_rule_selected_human_quality_pending",
+    "articles": 50000,
+    "runs": 3,
+    "seed": 20261207,
+    "verified_date_window_hours": 48,
+    "selected_method": "Average linkage inside bounded connected candidate components",
+    "selected_cosine_cut": 0.5,
+    "baseline_grouped_articles": 888,
+    "selected_grouped_articles": 12530,
+    "selected_largest_group": 20,
+    "largest_group_allowed": 30,
+    "dbscan_min_samples": 3,
+    "dbscan_largest_groups_by_cosine_cut": {
+      "0.5": 653,
+      "0.6": 156,
+      "0.7": 38
+    },
+    "definition": "Grouped articles are members of non-singleton groups. More grouped articles does not establish more correct same-event groups.",
+    "human_same_event_accuracy": null,
+    "human_grading_planned_for": "2026-12-17"
+  },
+  "offline_poc6_association_rules": {
+    "evidence_id": "EV-POC-06",
+    "provenance": "saved_artifact_inspected",
+    "source": "ml/artifacts/poc/poc-6/74b6976/trial/result.json",
+    "source_sha256": "ffb8195a2ee992f5d51e41ba4afe278107ec69a3e5eb52269115dbc148ab8bdf",
+    "used_in_live_reader": false,
+    "status": "offline_checks_passed_human_usefulness_pending",
+    "article_baskets": 50000,
+    "runs": 3,
+    "seed": 20261207,
+    "minimum_support": 0.002,
+    "maximum_item_support": 0.2,
+    "maximum_itemset_length": 2,
+    "minimum_lift_exclusive": 1.0,
+    "qualifying_undirected_pairs": 944,
+    "directed_article_rules": 1888,
+    "timing_subset_baskets": 30000,
+    "subset_mining_slowest_seconds": 0.549901124992175,
+    "subset_mining_limit_seconds": 60.0,
+    "followup_seed_groups": 15546,
+    "followup_linked_seed_groups": 1318,
+    "followup_links": 19647,
+    "backward_links": 0,
+    "followup_cosine_minimum": 0.6,
+    "human_rules_to_grade": 50,
+    "human_links_to_grade": 30,
+    "human_rule_usefulness": null,
+    "human_link_usefulness": null,
+    "human_grading_planned_for": "2026-12-17",
+    "definition": "Article baskets use FP-Growth. Follow-up rules use separate exact pair counting. Rule counts and runtime do not establish human usefulness."
+  },
+  "newly_run_tests": {
+    "evidence_id": "EV-TEST-01",
+    "provenance": "newly_run",
+    "ml_ranker": {
+      "passed": 44,
+      "source": "submission/evidence/logs/ml-tests.log"
+    },
+    "server_reader_and_ranker": {
+      "passed": 85,
+      "source": "submission/evidence/logs/server-tests.log"
+    },
+    "frontend_reader_and_profile": {
+      "passed": 41,
+      "files_passed": 3,
+      "source": "submission/evidence/logs/frontend-tests.log"
+    },
+    "collector_classification": {
+      "packages_passed": 2,
+      "source": "submission/evidence/logs/collector-tests.log"
+    },
+    "full_repository_suite_run": false
+  },
+  "ai_simulated_evaluation": {
+    "evidence_ids": [
+      "EV-SIM-01",
+      "EV-SIM-02"
+    ],
+    "label": "AI-simulated",
+    "warning": "20 AI-simulated readers; the same AI (Copilot) wrote the personas and graded the results. Not real reader feedback and not human ground truth.",
+    "provenance": "newly_run_ai_simulated",
+    "source": "submission/evidence/simulated/results.json",
+    "source_sha256": "7f4cbc8d24a3f51dcdab71696cb8d9ae29e6dd6904f62ca4778bb2463ce3eadf",
+    "inputs_sha256": {
+      "submission/evidence/simulated/personas.json": "21d47dd764e30ce49da5eee95efce61178f1318304bcbebe7bed8b0bebba3ec1",
+      "submission/evidence/simulated/rankings.json": "f40a0c536f4d459567d8bf739523a63459133844bdc409ae839a0009b307b011",
+      "submission/evidence/simulated/grades.jsonl": "59e90a7a35b8576187639d9eb6227a73720a2191612dcadf8d23cabcd6217240",
+      "submission/evidence/simulated/simulate_eval.py": "c1ec6bd25d7294201507eb474155da7d58e289d54cefd61edc7a9cab89204cc9"
+    },
+    "run_at": "2026-12-10T10:33:09.885894+00:00",
+    "snapshot_id": "demo-20261210T074758Z",
+    "window": "fresh",
+    "k": 5,
+    "readers": 20,
+    "graded_pairs": 332,
+    "grade_scale": {
+      "2": "clearly matches the persona's interest",
+      "1": "loosely related",
+      "0": "unrelated"
+    },
+    "blinding": "Grades were given on a shuffled pooled list without method names. Blinding hides the method only; the grader also wrote the personas.",
+    "prior_ai_human_exact_agreement": {
+      "agreed": 8,
+      "of": 20,
+      "source": "docs/project/recommender-results.md"
+    },
+    "metric_definitions": {
+      "precision_at_5": "Grade-2 items among the first 5, divided by 5.",
+      "pooled_ndcg_at_5": "DCG@5 with gain 2^grade - 1 and log2 discount, divided by the ideal DCG@5 from that reader's whole graded pool (all 4 arms). Same formula as ml/src/newsrec/evaluate.py score; not full-catalogue relevance.",
+      "ci95": "Percentile bootstrap over readers, 10,000 resamples.",
+      "recall_at_5": null,
+      "recall_note": "Unavailable: the full set of relevant articles per reader was not judged."
+    },
+    "arms": {
+      "tfidf": "Live content ranker, TF-IDF method, with the reader's 3 likes.",
+      "svd": "Live content ranker, SVD method, with the same likes.",
+      "neural": "Live content ranker, neural method, with the same likes.",
+      "cold_start": "Same reader with no likes (user cold start). The list was identical for all three methods: newest verified articles."
+    },
+    "summary": {
+      "tfidf": {
+        "precision_at_5": 0.74,
+        "precision_at_5_ci95": [
+          0.6,
+          0.87
+        ],
+        "pooled_ndcg_at_5": 0.8429,
+        "pooled_ndcg_at_5_ci95": [
+          0.7478,
+          0.9232
+        ],
+        "readers": 20
+      },
+      "svd": {
+        "precision_at_5": 0.75,
+        "precision_at_5_ci95": [
+          0.61,
+          0.88
+        ],
+        "pooled_ndcg_at_5": 0.8796,
+        "pooled_ndcg_at_5_ci95": [
+          0.7966,
+          0.951
+        ],
+        "readers": 20
+      },
+      "neural": {
+        "precision_at_5": 0.68,
+        "precision_at_5_ci95": [
+          0.52,
+          0.83
+        ],
+        "pooled_ndcg_at_5": 0.7425,
+        "pooled_ndcg_at_5_ci95": [
+          0.5948,
+          0.8723
+        ],
+        "readers": 20
+      },
+      "cold_start": {
+        "precision_at_5": 0.02,
+        "precision_at_5_ci95": [
+          0.0,
+          0.05
+        ],
+        "pooled_ndcg_at_5": 0.0351,
+        "pooled_ndcg_at_5_ci95": [
+          0.0081,
+          0.069
+        ],
+        "readers": 20
+      }
+    },
+    "paired_ndcg_differences": {
+      "tfidf_minus_svd_ndcg": {
+        "mean": -0.0367,
+        "ci95": [
+          -0.141,
+          0.0546
+        ],
+        "wins": 5,
+        "ties": 10,
+        "losses": 5
+      },
+      "tfidf_minus_neural_ndcg": {
+        "mean": 0.1004,
+        "ci95": [
+          -0.0293,
+          0.2286
+        ],
+        "wins": 8,
+        "ties": 7,
+        "losses": 5
+      },
+      "svd_minus_neural_ndcg": {
+        "mean": 0.1371,
+        "ci95": [
+          0.0236,
+          0.2696
+        ],
+        "wins": 8,
+        "ties": 9,
+        "losses": 3
+      }
+    },
+    "association_rules": {
+      "algorithm": "Exact counting of single groups and group pairs (not the FP-Growth library; mlxtend is not installed and was not installed).",
+      "basket": "Unsupervised story groups of the articles graded 2 for one simulated reader",
+      "baskets": 20,
+      "min_support": 0.1,
+      "min_confidence": 0.5,
+      "min_lift_exclusive": 1.0,
+      "item_support": {
+        "0": 0.15,
+        "1": 0.45,
+        "2": 0.15,
+        "3": 0.15,
+        "4": 0.05,
+        "5": 0.25,
+        "6": 0.4,
+        "7": 0.15
+      },
+      "kept_rules": [
+        {
+          "if": "2",
+          "then": "6",
+          "support": 0.15,
+          "confidence": 1.0,
+          "lift": 2.5,
+          "baskets_with_both": 3,
+          "kept": true
+        },
+        {
+          "if": "6",
+          "then": "1",
+          "support": 0.2,
+          "confidence": 0.5,
+          "lift": 1.1111,
+          "baskets_with_both": 4,
+          "kept": true
+        }
+      ],
+      "status": "illustrative_only_usefulness_not_tested"
+    },
+    "chart_eligible": true,
+    "chart_label_required": "Simulated-reader study (20 readers)",
+    "submission_disclosure": "In the PDF and PPT, headings and chart captions use the short label 'Simulated-reader study'. The method section and one slide's speaker notes must still say once, in plain words, that the readers and grades were made by an AI assistant, and give the earlier 8/20 AI-versus-human agreement. The internal key name ai_simulated_evaluation and the full 'AI-simulated' label stay in the repository only.",
+    "merge_with_real_or_human_metrics": false
+  },
+  "human_owner_evaluation": {
+    "evidence_ids": [
+      "EV-HUMAN-01",
+      "EV-HUMAN-02"
+    ],
+    "label": "Owner review (1 reader)",
+    "warning": "One team member graded these lists. A single-reader check, not a general result.",
+    "provenance": "newly_run_human_owner",
+    "source": "submission/evidence/human/results.json",
+    "source_sha256": "3b03f75b9daa862a6a3fc3be1e217f80c8b680c135bd4ac05005128a714963a0",
+    "inputs_sha256": {
+      "submission/evidence/human/candidates.json": "94000cf862277456cc3292b5385f6674c8a7ba54b516578a730656b221b6e78b",
+      "submission/evidence/human/owner-likes.json": "4966c06cfd63174268202a165c28b3ed12a7b327a292f48ccb8af2efbb8fa8d2",
+      "submission/evidence/human/rankings.json": "bb5a8243b18c8b5f7833f1e723f488c0b9ec59728f8a6f263853806620961d0f",
+      "submission/evidence/human/grades.jsonl": "2cc66dd0822515e13051047627f201faf1aad223ce12e5b70ccee2fd4a4a0492"
+    },
+    "script": "submission/evidence/human/owner_eval.py",
+    "run_at": "2026-12-10T11:56:08.978722+00:00",
+    "snapshot_id": "demo-20261210T074758Z",
+    "window": "fresh",
+    "k": 5,
+    "grader": "Mohamed Riaz (team member and system owner)",
+    "profiles": 5,
+    "interests": [
+      "technology",
+      "ai",
+      "politics",
+      "quantum computing",
+      "machine learning"
+    ],
+    "likes_per_profile": {
+      "technology": 4,
+      "ai": 5,
+      "politics": 2,
+      "quantum computing": 8,
+      "machine learning": 8
+    },
+    "blind_pool_sizes": {
+      "technology": 20,
+      "ai": 16,
+      "politics": 19,
+      "quantum computing": 13,
+      "machine learning": 16
+    },
+    "graded_pairs": 84,
+    "grade_scale": {
+      "2": "want to read",
+      "1": "maybe",
+      "0": "not for me"
+    },
+    "blinding": "Each interest's pool was shuffled (seed 20261211) and shown without method names. Grades were given on headline and source only. The grader knows the system, chose the likes himself and had already seen the TF-IDF For-you page.",
+    "metric_definitions": {
+      "precision_at_5": "Grade-2 items among the first 5, divided by 5.",
+      "pooled_ndcg_at_5": "DCG@5 with gain 2^grade - 1 and log2 discount, divided by the ideal DCG@5 from that interest's whole graded pool (all 4 arms). Same formula as ml/src/newsrec/evaluate.py score; not full-catalogue relevance.",
+      "recall_at_5": null,
+      "recall_note": "Unavailable: the full set of relevant articles per interest was not judged."
+    },
+    "arms": {
+      "tfidf": "Live content ranker, TF-IDF method, with the owner's likes for that interest.",
+      "svd": "Live content ranker, SVD method, same likes.",
+      "neural": "Live content ranker, neural method, same likes.",
+      "cold_start": "No likes (user cold start), TF-IDF method. One shared list for all five interests."
+    },
+    "summary": {
+      "tfidf": {
+        "precision_at_5": 0.72,
+        "pooled_ndcg_at_5": 0.7755,
+        "profiles": 5
+      },
+      "svd": {
+        "precision_at_5": 0.6,
+        "pooled_ndcg_at_5": 0.6196,
+        "profiles": 5
+      },
+      "neural": {
+        "precision_at_5": 0.68,
+        "pooled_ndcg_at_5": 0.73,
+        "profiles": 5
+      },
+      "cold_start": {
+        "precision_at_5": 0.08,
+        "pooled_ndcg_at_5": 0.0882,
+        "profiles": 5
+      }
+    },
+    "per_profile": {
+      "tfidf": {
+        "technology": {
+          "precision_at_5": 0.6,
+          "pooled_ndcg_at_5": 0.6312
+        },
+        "ai": {
+          "precision_at_5": 0.8,
+          "pooled_ndcg_at_5": 0.8688
+        },
+        "politics": {
+          "precision_at_5": 0.8,
+          "pooled_ndcg_at_5": 0.8688
+        },
+        "quantum computing": {
+          "precision_at_5": 0.8,
+          "pooled_ndcg_at_5": 0.786
+        },
+        "machine learning": {
+          "precision_at_5": 0.6,
+          "pooled_ndcg_at_5": 0.7227
+        }
+      },
+      "svd": {
+        "technology": {
+          "precision_at_5": 0.4,
+          "pooled_ndcg_at_5": 0.4138
+        },
+        "ai": {
+          "precision_at_5": 0.6,
+          "pooled_ndcg_at_5": 0.6608
+        },
+        "politics": {
+          "precision_at_5": 0.2,
+          "pooled_ndcg_at_5": 0.1696
+        },
+        "quantum computing": {
+          "precision_at_5": 1.0,
+          "pooled_ndcg_at_5": 1.0
+        },
+        "machine learning": {
+          "precision_at_5": 0.8,
+          "pooled_ndcg_at_5": 0.8539
+        }
+      },
+      "neural": {
+        "technology": {
+          "precision_at_5": 1.0,
+          "pooled_ndcg_at_5": 1.0
+        },
+        "ai": {
+          "precision_at_5": 0.8,
+          "pooled_ndcg_at_5": 0.9125
+        },
+        "politics": {
+          "precision_at_5": 0.2,
+          "pooled_ndcg_at_5": 0.1461
+        },
+        "quantum computing": {
+          "precision_at_5": 0.8,
+          "pooled_ndcg_at_5": 0.8688
+        },
+        "machine learning": {
+          "precision_at_5": 0.6,
+          "pooled_ndcg_at_5": 0.7227
+        }
+      },
+      "cold_start": {
+        "technology": {
+          "precision_at_5": 0.0,
+          "pooled_ndcg_at_5": 0.1638
+        },
+        "ai": {
+          "precision_at_5": 0.0,
+          "pooled_ndcg_at_5": 0.0
+        },
+        "politics": {
+          "precision_at_5": 0.4,
+          "pooled_ndcg_at_5": 0.2773
+        },
+        "quantum computing": {
+          "precision_at_5": 0.0,
+          "pooled_ndcg_at_5": 0.0
+        },
+        "machine learning": {
+          "precision_at_5": 0.0,
+          "pooled_ndcg_at_5": 0.0
+        }
+      }
+    },
+    "paired_ndcg_differences": {
+      "tfidf_minus_svd_ndcg": {
+        "mean": 0.1559,
+        "wins": 3,
+        "ties": 0,
+        "losses": 2
+      },
+      "tfidf_minus_neural_ndcg": {
+        "mean": 0.0455,
+        "wins": 1,
+        "ties": 1,
+        "losses": 3
+      },
+      "svd_minus_neural_ndcg": {
+        "mean": -0.1104,
+        "wins": 3,
+        "ties": 0,
+        "losses": 2
+      }
+    },
+    "confidence_intervals": "Not computed. Five profiles from one grader are too few for a useful interval.",
+    "association_rules": {
+      "basket": "Unsupervised story groups of the articles the owner graded 2 for one interest",
+      "baskets": 5,
+      "item_support": {
+        "0": 0.4,
+        "1": 0.6,
+        "2": 0.2,
+        "4": 0.2,
+        "5": 0.6,
+        "6": 0.6
+      },
+      "min_support": 0.1,
+      "min_confidence": 0.5,
+      "min_lift_exclusive": 1.0,
+      "pairs_meeting_support": 7,
+      "kept_rules": [
+        {
+          "if": "2",
+          "then": "4",
+          "support": 0.2,
+          "confidence": 1.0,
+          "lift": 5.0,
+          "baskets_with_both": 1,
+          "kept": true
+        },
+        {
+          "if": "4",
+          "then": "2",
+          "support": 0.2,
+          "confidence": 1.0,
+          "lift": 5.0,
+          "baskets_with_both": 1,
+          "kept": true
+        },
+        {
+          "if": "5",
+          "then": "6",
+          "support": 0.6,
+          "confidence": 1.0,
+          "lift": 1.6667,
+          "baskets_with_both": 3,
+          "kept": true
+        },
+        {
+          "if": "6",
+          "then": "5",
+          "support": 0.6,
+          "confidence": 1.0,
+          "lift": 1.6667,
+          "baskets_with_both": 3,
+          "kept": true
+        },
+        {
+          "if": "0",
+          "then": "5",
+          "support": 0.4,
+          "confidence": 1.0,
+          "lift": 1.6667,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "0",
+          "then": "6",
+          "support": 0.4,
+          "confidence": 1.0,
+          "lift": 1.6667,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "5",
+          "then": "0",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.6667,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "6",
+          "then": "0",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.6667,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "1",
+          "then": "5",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.1111,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "1",
+          "then": "6",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.1111,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "5",
+          "then": "1",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.1111,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "6",
+          "then": "1",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.1111,
+          "baskets_with_both": 2,
+          "kept": true
+        }
+      ],
+      "all_rules_meeting_support": [
+        {
+          "if": "2",
+          "then": "4",
+          "support": 0.2,
+          "confidence": 1.0,
+          "lift": 5.0,
+          "baskets_with_both": 1,
+          "kept": true
+        },
+        {
+          "if": "4",
+          "then": "2",
+          "support": 0.2,
+          "confidence": 1.0,
+          "lift": 5.0,
+          "baskets_with_both": 1,
+          "kept": true
+        },
+        {
+          "if": "5",
+          "then": "6",
+          "support": 0.6,
+          "confidence": 1.0,
+          "lift": 1.6667,
+          "baskets_with_both": 3,
+          "kept": true
+        },
+        {
+          "if": "6",
+          "then": "5",
+          "support": 0.6,
+          "confidence": 1.0,
+          "lift": 1.6667,
+          "baskets_with_both": 3,
+          "kept": true
+        },
+        {
+          "if": "0",
+          "then": "5",
+          "support": 0.4,
+          "confidence": 1.0,
+          "lift": 1.6667,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "0",
+          "then": "6",
+          "support": 0.4,
+          "confidence": 1.0,
+          "lift": 1.6667,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "5",
+          "then": "0",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.6667,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "6",
+          "then": "0",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.6667,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "1",
+          "then": "5",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.1111,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "1",
+          "then": "6",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.1111,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "5",
+          "then": "1",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.1111,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "6",
+          "then": "1",
+          "support": 0.4,
+          "confidence": 0.6667,
+          "lift": 1.1111,
+          "baskets_with_both": 2,
+          "kept": true
+        },
+        {
+          "if": "0",
+          "then": "1",
+          "support": 0.2,
+          "confidence": 0.5,
+          "lift": 0.8333,
+          "baskets_with_both": 1,
+          "kept": false
+        },
+        {
+          "if": "1",
+          "then": "0",
+          "support": 0.2,
+          "confidence": 0.3333,
+          "lift": 0.8333,
+          "baskets_with_both": 1,
+          "kept": false
+        }
+      ]
+    },
+    "association_rules_note": "Five baskets only. The rules are an illustration of support, confidence and lift on real owner grades, not a stable finding.",
+    "chart_eligible": true,
+    "chart_label_required": "Owner review (1 reader, 5 interests)",
+    "merge_with_ai_simulated_metrics": false,
+    "not_a_general_result": "One team member's judgement on one snapshot. It does not measure what other readers would like."
+  }
+}
