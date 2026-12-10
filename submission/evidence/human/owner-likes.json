@@ -1,0 +1,13 @@
+{
+  "label_source": "human-owner",
+  "grader": "Mohamed Riaz",
+  "recorded_at": "2026-12-10",
+  "how": "Owner ticked stories he would really read from candidates.json, per interest, in a chat form. Answers are copied exactly. The form suggested 1-3 per interest; the owner chose more for some interests, which the app allows (up to 50 likes).",
+  "interests": {
+    "technology": ["01a25ee9-af62-7564-9a63-562ed82e70f4", "01a25ee9-6d1a-77a2-b4ee-acf330f60b97", "01a25ee9-8c12-77bb-8e57-0c790678bcc7", "01a25ee9-c10a-7f03-a9a6-cb05439f787f"],
+    "ai": ["01a25ee9-ca2d-778e-a1f5-b01a22ea3ac2", "01a25ee9-af62-7564-9a63-562ed82e70f4", "01a25ee9-ca2d-78ba-964a-21938b76f54a", "01a25ee9-ca2d-794d-9207-82aec33b5b72", "01a25ee9-7ed4-7bff-a36d-79edf128562b"],
+    "politics": ["01a25ee9-af62-77e1-9653-1462a79573ad", "01a25ee9-d568-7a8e-8aee-e1e3f6cb3036"],
+    "quantum computing": ["01a25ee9-af62-7470-87c0-1eefbd3df167", "01a25ee9-6d1a-77a2-b4ee-acf330f60b97", "01a25eea-1cc4-7975-85da-d4f98c4bdff3", "01a25ee9-af62-7cbb-a041-82aea1cbe56f", "01a25133-3795-77ed-a90d-f0e915bb1add", "01a2512d-1bae-7ad7-a2d5-44ecebf8e1e9", "01a250de-4f11-767d-8c23-305d6c7b13c4", "01a250a6-dcc2-71dc-8cf6-02be0b21311d"],
+    "machine learning": ["01a250de-4f11-7496-b59c-84caec24d050", "01a250fb-8765-742d-8dbe-c9d832db7af4", "01a250de-4f11-783c-bc4a-e325e8c51144", "01a250de-4f11-79d8-9c84-111c672b9020", "01a2506f-eed6-7669-9ccf-ec36154c87b6", "01a2508c-4f98-7cda-8267-19bc31cd06d4", "01a2506f-eed6-79db-a2ed-9a66ef695213", "01a25023-f0b1-74ec-bb17-7e6772aac5ff"]
+  }
+}

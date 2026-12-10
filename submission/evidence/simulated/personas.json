@@ -1,0 +1,27 @@
+{
+  "label": "AI-simulated readers. Written by the AI assistant (Copilot) before any ranking was requested. Not real people.",
+  "like_rule": "For each reader, the 3 most recently published snapshot articles whose title matches any keyword (case-insensitive, whole word) become the liked articles.",
+  "grading_rule": "2 = clearly about the reader's interest; 1 = loosely related; 0 = not related.",
+  "personas": [
+    {"id": "P01", "interest": "Cloud and DevOps engineering", "keywords": ["kubernetes", "docker", "aws", "azure", "devops", "cloud"]},
+    {"id": "P02", "interest": "Large language models and AI labs", "keywords": ["llm", "openai", "chatgpt", "gpt", "gemini", "anthropic", "claude"]},
+    {"id": "P03", "interest": "Data science and machine learning practice", "keywords": ["data science", "machine learning", "analytics", "data scientist"]},
+    {"id": "P04", "interest": "Cybersecurity threats and breaches", "keywords": ["ransomware", "vulnerability", "cyberattack", "hackers", "data breach", "malware"]},
+    {"id": "P05", "interest": "Cricket", "keywords": ["cricket", "ipl", "odi", "t20"]},
+    {"id": "P06", "interest": "Football", "keywords": ["premier league", "football", "fifa", "champions league"]},
+    {"id": "P07", "interest": "Indian stock market", "keywords": ["sensex", "nifty", "stock market"]},
+    {"id": "P08", "interest": "Startups and venture funding", "keywords": ["startup", "funding round", "venture capital", "unicorn"]},
+    {"id": "P09", "interest": "Climate and environment", "keywords": ["climate", "emissions", "heatwave", "pollution"]},
+    {"id": "P10", "interest": "Space exploration", "keywords": ["isro", "nasa", "spacex", "satellite", "rocket"]},
+    {"id": "P11", "interest": "Smartphones and consumer gadgets", "keywords": ["iphone", "smartphone", "android", "pixel", "galaxy"]},
+    {"id": "P12", "interest": "Indian politics", "keywords": ["bjp", "lok sabha", "rajya sabha", "election commission"]},
+    {"id": "P13", "interest": "Health and medicine", "keywords": ["cancer", "vaccine", "disease", "patients"]},
+    {"id": "P14", "interest": "Cryptocurrency", "keywords": ["bitcoin", "crypto", "blockchain", "ethereum"]},
+    {"id": "P15", "interest": "Films and streaming", "keywords": ["box office", "bollywood", "netflix", "trailer"]},
+    {"id": "P16", "interest": "Semiconductors and AI chips", "keywords": ["nvidia", "semiconductor", "chipmaker", "tsmc"]},
+    {"id": "P17", "interest": "Programming and open-source software", "keywords": ["python", "rust", "javascript", "github", "open source", "open-source"]},
+    {"id": "P18", "interest": "War and geopolitics", "keywords": ["ukraine", "gaza", "nato", "kremlin"]},
+    {"id": "P19", "interest": "Electric vehicles", "keywords": ["electric vehicle", "electric vehicles", "tesla", "ev"]},
+    {"id": "P20", "interest": "Exams, universities and student careers", "keywords": ["neet", "jee", "university", "students"]}
+  ]
+}
