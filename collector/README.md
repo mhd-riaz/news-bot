@@ -27,6 +27,10 @@ The integration tests make throwaway `news_it_*` databases and delete them
 afterwards. `make mongo-up` starts a MongoDB in Docker for them. `make help` lists
 every command.
 
+The Docker image uses Alpine's built-in HTTPS certificate bundle. Its build checks
+that the bundle is present, without downloading it again from Alpine's package
+server.
+
 ## Settings
 
 - [`configs/config.yaml`](configs/config.yaml) holds the settings. Any setting can be
