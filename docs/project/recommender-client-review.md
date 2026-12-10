@@ -126,7 +126,7 @@ V2 has not yet been designed in detail.
 
 **Before the demo** (from the repository root; `run.sh` replaced the old `make` steps on 27 Nov):
 
-1. `./run.sh` starts everything, including the collector, which keeps reading the news feeds. Start it the day before and leave it running, so "Yesterday" has the previous day's stories. `./run.sh status` must show every service as healthy. To restart it, use `./run.sh --no-build`, which skips rebuilding the images.
+1. `./run.sh` starts everything, including the collector, which keeps reading the news feeds. Start it the day before and leave it running, so "Yesterday" has the previous day's stories. `./run.sh status` must show the classifier, collector, ranker and web as healthy; the optional MCP service stays "not started". To restart it, use `./run.sh --no-build`, which skips rebuilding the images.
 2. On the morning of the demo, after 06:00 India time, run `./run.sh refresh`. It builds a new snapshot from the newest news and restarts the ranker (7 minutes on 10 Dec). Do not skip it: the reader shows only stories that are still in the database. On 10 Dec, the 24 Nov snapshot showed "Recommendations are unavailable", because none of its stories were in the database any more.
 3. Open http://127.0.0.1:8090/ in a private browser window, so the demo starts with no likes, settings or saved stories from rehearsals. It starts in the computer's light or dark setting.
 
