@@ -71,7 +71,7 @@ human-quality checks are still untested. The Trial B choices are set and the pri
 No pairs have been graded, and this work does not change any V1 release check. POC.2,
 POC.3 and POC.4 Stage A did not meet their fixed bars. POC.6 (rules about names and
 topics that often appear together, and links to later follow-up stories) was approved
-on 10 Dec and has started. Its trial rules are not fixed yet.
+on 10 Dec and has started. Its trial rules were fixed the same day; it has not run yet.
 
 ## Key measured numbers
 
