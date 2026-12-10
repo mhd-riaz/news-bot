@@ -66,10 +66,10 @@ These V1 parts have no recorded completion:
 ## Proofs of concept (separate from V1 acceptance)
 
 PR #21 merged on 10 Dec. POC.5 Trial A found a qualifying grouping rule; its
-human-quality checks are still untested. The next step is Trial B: its sampling
-choices are set, and grading is planned for 17 Dec. No pairs have been graded, and
-this work does not change any V1 release check. POC.2, POC.3 and POC.4 Stage A did
-not meet their fixed bars.
+human-quality checks are still untested. The Trial B choices are set and the private
+140-pair sheet is ready for grading on 17 Dec. No pairs have been graded, and this
+work does not change any V1 release check. POC.2, POC.3 and POC.4 Stage A did not
+meet their fixed bars.
 
 ## Key measured numbers
 
