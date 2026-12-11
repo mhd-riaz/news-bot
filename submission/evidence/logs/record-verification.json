@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-10T12:39:39.514801+00:00",
+  "at": "2026-12-11T09:02:48.834416+00:00",
   "command": "ml/.venv/bin/python -B submission/evidence/verify_record.py",
-  "reviewed_commit": "4ad254dda04ddf6c833f6cd0c141354df78195a1",
+  "reviewed_commit": "0b6b266f7ae5ae33d59d853bf679540d4afef49d",
   "checks": {
     "saved_source_hash:recommender_saved_training": true,
     "saved_source_hash:classifier_saved_ai_label_test": true,
@@ -10,7 +10,7 @@
     "saved_source_hash:offline_poc6_association_rules": true,
     "saved_source_hash:ai_simulated_evaluation": true,
     "saved_source_hash:human_owner_evaluation": true,
-    "reviewed_commit": true,
+    "reviewed_commit": false,
     "live_probe_passed": true,
     "live_timestamp": true,
     "live_counts": true,
@@ -148,6 +148,11 @@
     "final_visual_assets_exist": true,
     "final_pptx_package_valid": true,
     "final_pptx_slide_and_note_count": true,
+    "score_slide_matches:human_owner_evaluation": true,
+    "score_slide_matches:ai_simulated_evaluation": true,
+    "score_slide_matches:minibatch": true,
+    "score_slide_matches:kmeans": true,
+    "score_slide_rebuild_target_not_lowered": true,
     "saved_capture_hash:submission/evidence/screenshots/fresh-empty-history.png": true,
     "saved_capture_hash:submission/evidence/screenshots/for-you-three-interests.png": true,
     "saved_capture_hash:submission/evidence/logs/for-you-ui-response.json": true,
@@ -156,7 +161,7 @@
     "git_diff_check": true,
     "only_task_files_changed": true
   },
-  "pass": true,
+  "pass": false,
   "saved_source_hashes": {
     "ml/artifacts/recommender/demo-20261210T074758Z/training.json": "75f0a9359cae6a57844855de75a2aca2749fe09312abbeab00009a2696fe2406",
     "ml/models/classifier/v4-ai-072b01a9ceaf/manifest.json": "391eb9c06cee88f5fe8c616bf48fbbba025aecedacbb81c14b310d54d07eb6dd",
@@ -170,7 +175,9 @@
   "evidence_sha256": "cc810f6b7b744b1e93c16991f2f276e61cd9d4cbed29526c23efa2753415f9e0",
   "material_working_tree_changes": [
     " M docs/project/roadmap.md",
-    "?? submission/"
+    " M submission/STATUS.md",
+    " M submission/evidence/verify_record.py",
+    " M submission/submission-content.md"
   ],
   "diff_check_output": ""
 }
