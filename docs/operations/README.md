@@ -36,8 +36,9 @@ automatic pipeline. So readers cannot use the hosted site yet.
 
 **Reaching the production database.** Production uses MongoDB Atlas (MongoDB's
 hosted cloud database) on the free M0 tier. Atlas accepts only TLS (encrypted)
-connections. Its **Network Access** list decides which IP addresses may connect, so
-add the home lab's public IP there, and your own IP before you connect with Compass.
+connections. The home lab's public IP changes when the modem restarts, so the
+**Network Access** list allows every address (`0.0.0.0/0`). A long random password
+and a user limited to the `news` database protect it instead.
 The home-lab MongoDB and its data were lost when the server's OS was reset in
 Dec 2026.
 

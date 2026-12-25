@@ -17,8 +17,9 @@
 #
 # The database is MongoDB Atlas on the free M0 tier (roadmap §8), not a container
 # here: the home-lab MongoDB, its private TLS CA and its data were lost when the
-# server's OS was reset in Dec 2026. Atlas must allow the home lab's public IP
-# under Network Access, and its database user needs readWrite on the news database.
+# server's OS was reset in Dec 2026. The home lab's public IP changes when the
+# modem restarts, so Atlas Network Access allows 0.0.0.0/0; the long random
+# password and TLS protect it. The database user needs readWrite on news only.
 #
 # Coolify fills SERVICE_* itself and keeps the generated values stable across
 # deployments. Variables written as ${NAME:?} are required and must be set in
