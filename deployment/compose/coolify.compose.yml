@@ -12,8 +12,9 @@
 # GitHub Actions (.github/workflows/ci.yml) builds the images; on main it
 # publishes sha-<commit> tags, and its release job moves the `latest` tags and
 # asks Coolify to redeploy only when DEPLOY_ENABLED is true. This stack pulls
-# application images; it does not build them. It does not yet deploy the
-# AFTERLINE reader, ranker, batch pipeline or MCP server.
+# application images; it does not build them. It deploys the collector API,
+# classifier, ranker and the AFTERLINE reader site (web); it does not yet deploy
+# the batch pipeline or the MCP server.
 #
 # The database is MongoDB Atlas on the free M0 tier (roadmap §8), not a container
 # here: the home-lab MongoDB, its private TLS CA and its data were lost when the
@@ -126,6 +127,86 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  # The ranker picks stories for each reader from a snapshot (a frozen copy of the
+  # recommender model). Snapshots are not in the image: copy one onto the server
+  # once, into /srv/news-bot/ranker-snapshots/<id>/, and write <id> into
+  # /srv/news-bot/ranker-snapshots/LATEST_DEMO (or set NEWS_RANKER_SNAPSHOT):
+  #
+  #   rsync -a ml/artifacts/recommender/<id> ml/artifacts/recommender/LATEST_DEMO \
+  #     homepod:/srv/news-bot/ranker-snapshots/
+  #
+  # The files must be readable by uid 10001. Until a snapshot is there, the ranker
+  # waits and the reader site reports not ready.
+  ranker:
+    image: ${NEWS_RECOMMENDER_IMAGE:-ghcr.io/mhd-riaz/news-recommender:latest}
+    pull_policy: always
+    restart: unless-stopped
+    mem_limit: 1536m
+    environment:
+      - HOME=/tmp
+      - NEWS_RANKER_SNAPSHOT=${NEWS_RANKER_SNAPSHOT:-}
+      # Shared with web; generate with: openssl rand -hex 32
+      - NEWS_RECOMMENDER_API_KEY=${NEWS_RECOMMENDER_API_KEY:?}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        id="$${NEWS_RANKER_SNAPSHOT:-}"
+        while [ -z "$$id" ] || [ ! -f "/snapshots/$$id/manifest.json" ]; do
+          if [ -z "$${NEWS_RANKER_SNAPSHOT:-}" ] && [ -f /snapshots/LATEST_DEMO ]; then
+            id="$$(cat /snapshots/LATEST_DEMO)"
+            [ -f "/snapshots/$$id/manifest.json" ] && break
+          fi
+          echo "No ranker snapshot yet in /srv/news-bot/ranker-snapshots; waiting." >&2
+          sleep 60
+        done
+        export NEWSREC_MODEL_DIR="/snapshots/$$id"
+        echo "Serving ranker snapshot $$id"
+        exec gunicorn --bind=0.0.0.0:8001 --workers=1 --threads=4 --timeout=120 'newsrec.api:create_app()'
+    volumes:
+      - /srv/news-bot/ranker-snapshots:/snapshots:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/health/ready', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # The AFTERLINE reader site (frontend) and its API. Readers sign in with Google:
+  # create an OAuth client (Web application) in Google Cloud with the redirect URI
+  # <NEWS_PUBLIC_URL>/auth/callback. Production refuses to start without sign-in.
+  web:
+    image: ${NEWS_SERVER_IMAGE:-ghcr.io/mhd-riaz/news-bot-server:latest}
+    pull_policy: always
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      # Asks Coolify for a domain and routes it to port 8090.
+      - SERVICE_FQDN_WEB_8090
+      - NEWS_APP_ENVIRONMENT=production
+      - NEWS_SERVER_HOST=0.0.0.0
+      - NEWS_SERVER_PORT=8090
+      # The https address readers open, e.g. https://news.example.com (no path).
+      - NEWS_PUBLIC_URL=${NEWS_PUBLIC_URL:?}
+      - NEWS_AUTH_ENABLED=true
+      - NEWS_GOOGLE_CLIENT_ID=${NEWS_GOOGLE_CLIENT_ID:?}
+      - NEWS_GOOGLE_CLIENT_SECRET=${NEWS_GOOGLE_CLIENT_SECRET:?}
+      # Same Atlas database as the collector; the web stores reader accounts,
+      # sessions and read events there.
+      - NEWS_MONGO_URI=${NEWS_MONGO_URI:?}
+      - NEWS_MONGO_DATABASE=${NEWS_MONGO_DATABASE:-news}
+      - NEWS_RECOMMENDER_ENDPOINT=http://ranker:8001
+      - NEWS_RECOMMENDER_API_KEY=${NEWS_RECOMMENDER_API_KEY:?}
+      - NEWS_LOGGING_LEVEL=${NEWS_LOGGING_LEVEL:-info}
+      - NEWS_LOGGING_FORMAT=json
+    healthcheck:
+      # Ready means MongoDB and the ranker both answer.
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8090/health/ready', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 volumes:
   # The downloaded model. Compose makes this volume on the first deploy. The external
