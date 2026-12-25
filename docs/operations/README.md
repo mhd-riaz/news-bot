@@ -34,12 +34,13 @@ R9). That is a record, not a check of today's health.
 **Not deployed yet:** the ranker, the web server, the MCP program and the planned
 automatic pipeline. So readers cannot use the hosted site yet.
 
-**Reaching the production database.** MongoDB accepts only TLS (encrypted)
-connections, checked against the certificate authority file `ca.crt` from the
-server's `/etc/mongodb-tls-public`. Compass on the home network connects to
-`192.168.31.233:27017`; from elsewhere, use the SSH account `mongo-tunnel`, which
-reaches the machine's own port. A firewall list on the server (the `DOCKER-USER` rules
-in `/etc/ufw/after.rules`) decides which home-network devices may connect.
+**Reaching the production database.** Production uses MongoDB Atlas (MongoDB's
+hosted cloud database) on the free M0 tier. Atlas accepts only TLS (encrypted)
+connections. The home lab's public IP changes when the modem restarts, so the
+**Network Access** list allows every address (`0.0.0.0/0`). A long random password
+and a user limited to the `news` database protect it instead.
+The home-lab MongoDB and its data were lost when the server's OS was reset in
+Dec 2026.
 
 ## How a new version reaches production
 
@@ -73,13 +74,9 @@ In **Coolify**, the compose file stops with an error if one of these is missing:
 | `NEWS_AUTH_API_KEYS` | Keys for the collector API, comma-separated. Make one with `openssl rand -hex 32` |
 | `NEWS_AUTH_BASIC_USERNAME`, `NEWS_AUTH_BASIC_PASSWORD` | A user name and a password of at least 16 characters |
 | `NEWS_CLASSIFIER_API_KEY` | The key the collector and the classifier share. Make one with `openssl rand -hex 32` |
+| `NEWS_MONGO_URI` | The Atlas connection string (`mongodb+srv://...`). Its user needs `readWrite` on the `news` database. Mark it secret; never print it |
 
-Coolify makes the MongoDB root user and password itself (`SERVICE_USER_MONGO`,
-`SERVICE_PASSWORD_64_MONGO`), and the `collector` user's password
-(`SERVICE_PASSWORD_64_COLLECTOR`); the `collector` user itself was made once with
-`mongosh`. The server must also hold the TLS files in `/etc/mongodb-tls/server` and
-`/etc/mongodb-tls-public`; a missing folder stops the deploy. Optional ones include `NEWS_IMAGE`,
-`NEWS_CLASSIFIER_IMAGE`, `NEWS_MONGO_DATABASE`, `NEWS_BOOTSTRAP_SOURCES_PATH` and
+Optional ones include `NEWS_IMAGE`, `NEWS_CLASSIFIER_IMAGE`, `NEWS_MONGO_DATABASE`, `NEWS_BOOTSTRAP_SOURCES_PATH` and
 `NEWS_LOGGING_LEVEL`. Leave `NEWS_CLASSIFIER_MODEL_SHA256` unset: the compose file
 already holds the approved model's checksum (see
 [the classifier guide](../services/classifier.md#deploy-the-v4-classifier-d19)).
