@@ -58,12 +58,13 @@ Dec 2026.
 
 **Status:** on 22 Nov 2026, `DEPLOY_ENABLED` was set to `false` until the first green
 `main` run. `COOLIFY_WEBHOOK` was not yet a repository secret then (roadmap work log).
-A release and a Coolify deploy have not been proven yet (roadmap M0.5, now carried by
-RS6). A local image build is not a deployment.
+On 25 Dec 2026, release run 51811501077 asked Coolify to redeploy and Coolify
+deployed that commit (HTTP 200). Coolify's API access (Settings → Advanced) must be
+on, or every token gets 401. A local image build is not a deployment.
 
-**Roll back** by setting `NEWS_IMAGE` and `NEWS_CLASSIFIER_IMAGE` in Coolify to an
-earlier release's `sha-` tags, both from the same commit, and redeploying. Unset them
-to follow `latest` again.
+**Roll back** by setting `NEWS_IMAGE`, `NEWS_CLASSIFIER_IMAGE`, `NEWS_RECOMMENDER_IMAGE` and
+`NEWS_SERVER_IMAGE` in Coolify to an earlier release's `sha-` tags, all from the same
+commit, and redeploying. Unset them to follow `latest` again.
 
 ### Settings production needs
 
@@ -75,11 +76,20 @@ In **Coolify**, the compose file stops with an error if one of these is missing:
 | `NEWS_AUTH_BASIC_USERNAME`, `NEWS_AUTH_BASIC_PASSWORD` | A user name and a password of at least 16 characters |
 | `NEWS_CLASSIFIER_API_KEY` | The key the collector and the classifier share. Make one with `openssl rand -hex 32` |
 | `NEWS_MONGO_URI` | The Atlas connection string (`mongodb+srv://...`). Its user needs `readWrite` on the `news` database. Mark it secret; never print it |
+| `NEWS_RECOMMENDER_API_KEY` | The key the web and the ranker share. Make one with `openssl rand -hex 32` |
+| `NEWS_PUBLIC_URL` | The reader site's https address, e.g. `https://news.mxdio.com` |
+| `NEWS_GOOGLE_CLIENT_ID`, `NEWS_GOOGLE_CLIENT_SECRET` | A Google Cloud OAuth client (Web application) whose redirect URI is `<NEWS_PUBLIC_URL>/auth/callback` |
 
-Optional ones include `NEWS_IMAGE`, `NEWS_CLASSIFIER_IMAGE`, `NEWS_MONGO_DATABASE`, `NEWS_BOOTSTRAP_SOURCES_PATH` and
+Optional ones include `NEWS_IMAGE`, `NEWS_CLASSIFIER_IMAGE`, `NEWS_RECOMMENDER_IMAGE`, `NEWS_SERVER_IMAGE`,
+`NEWS_RANKER_SNAPSHOT`, `NEWS_MONGO_DATABASE`, `NEWS_BOOTSTRAP_SOURCES_PATH` and
 `NEWS_LOGGING_LEVEL`. Leave `NEWS_CLASSIFIER_MODEL_SHA256` unset: the compose file
 already holds the approved model's checksum (see
 [the classifier guide](../services/classifier.md#deploy-the-v4-classifier-d19)).
+
+The ranker reads its snapshot from `/srv/news-bot/ranker-snapshots` on the server
+(readable by uid 10001); copy one there once, as the compose file's ranker comment
+shows. In Coolify, give `web` and `api` their domains (Configuration → General),
+with `http://` because the Cloudflare Tunnel ends TLS.
 
 In **GitHub**, the repository needs the secrets `COOLIFY_WEBHOOK` and
 `COOLIFY_TOKEN`, plus `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` if

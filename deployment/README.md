@@ -6,7 +6,7 @@ This folder holds everything that starts the app outside a code editor.
 | --- | --- | --- |
 | [`compose/compose.yaml`](compose/compose.yaml) | Docker Compose file for the whole app | a laptop; `./run.sh` uses it |
 | [`compose/compose.external-mongo.yaml`](compose/compose.external-mongo.yaml) | Add-on file: use a MongoDB that already runs on your computer | a laptop |
-| [`compose/coolify.compose.yml`](compose/coolify.compose.yml) | What production runs today in Coolify (classifier, collector; the database is MongoDB Atlas) | the home server, until the switch to Helm |
+| [`compose/coolify.compose.yml`](compose/coolify.compose.yml) | What production runs today in Coolify (classifier, collector, ranker, reader site; the database is MongoDB Atlas) | the home server, until the switch to Helm |
 | [`helm/news-bot/`](helm/news-bot/README.md) | Helm chart for the whole app on Kubernetes (k3s at home) | the home server after the switch |
 | [`helm/copy-snapshot.sh`](helm/copy-snapshot.sh) | Copies a ranker snapshot into the cluster | the home server |
 | [`env/`](env/README.md) | Example settings files, one per environment | everywhere |

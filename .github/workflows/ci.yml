@@ -130,6 +130,7 @@ jobs:
           # The production file needs its required values; dummy ones only prove it parses.
           NEWS_CLASSIFIER_API_KEY=x NEWS_CLASSIFIER_MODEL_SHA256=x NEWS_MONGO_URI=x \
           NEWS_AUTH_API_KEYS=x NEWS_AUTH_BASIC_USERNAME=x NEWS_AUTH_BASIC_PASSWORD=x \
+          NEWS_RECOMMENDER_API_KEY=x NEWS_PUBLIC_URL=x NEWS_GOOGLE_CLIENT_ID=x NEWS_GOOGLE_CLIENT_SECRET=x \
             docker compose -f deployment/compose/coolify.compose.yml config --quiet
       - name: Shell script syntax
         run: for script in run.sh deployment/helm/copy-snapshot.sh; do bash -n "$script"; done
