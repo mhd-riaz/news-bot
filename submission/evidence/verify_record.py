@@ -10,6 +10,7 @@ import subprocess
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -153,13 +154,52 @@ def main() -> None:
     checks["final_pdf_exists"] = pdf_path.is_file() and pdf_path.read_bytes().startswith(b"%PDF-")
     checks["final_visual_assets_exist"] = asset_dir.is_dir() and any(asset_dir.glob("*.png"))
     if pptx_path.is_file():
+        slide_count = len(re.findall(
+            r"^### Slide \d{2} — ", (ROOT / "submission/submission-content.md").read_text(),
+            re.MULTILINE,
+        ))
         with zipfile.ZipFile(pptx_path) as package:
             names = set(package.namelist())
             checks["final_pptx_package_valid"] = package.testzip() is None
             checks["final_pptx_slide_and_note_count"] = (
-                sum(bool(re.fullmatch(r"ppt/slides/slide\d+\.xml", name)) for name in names) == 12
-                and sum(bool(re.fullmatch(r"ppt/notesSlides/notesSlide\d+\.xml", name)) for name in names) == 12
+                sum(bool(re.fullmatch(r"ppt/slides/slide\d+\.xml", name)) for name in names) == slide_count
+                and sum(bool(re.fullmatch(r"ppt/notesSlides/notesSlide\d+\.xml", name)) for name in names) == slide_count
             )
+            if slide_count == 13 and "ppt/slides/slide13.xml" in names:
+                ns = {
+                    "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
+                    "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+                }
+                score_slide = ET.fromstring(package.read("ppt/slides/slide13.xml"))
+                cells = {}
+                for shape in score_slide.findall(".//p:sp", ns):
+                    metadata = shape.find("p:nvSpPr/p:cNvPr", ns)
+                    if metadata is not None:
+                        cells[metadata.attrib["name"]] = "".join(
+                            node.text or "" for node in shape.findall(".//a:t", ns)
+                        )
+                for label, study in (("Owner scores", "human_owner_evaluation"),
+                                     ("Simulated scores", "ai_simulated_evaluation")):
+                    checks["score_slide_matches:" + study] = all(
+                        cells.get(f"{label} r{row} c{column}") == f'{metrics[study]["summary"][method][measure]:.4f}'
+                        for row, method in enumerate(("tfidf", "svd", "neural", "cold_start"), 2)
+                        for column, measure in ((2, "precision_at_5"), (3, "pooled_ndcg_at_5"))
+                    )
+                grouping = metrics["offline_poc3_clustering"]
+                for row, method in enumerate(("minibatch", "kmeans"), 2):
+                    matches = []
+                    for column, measure in ((2, "silhouette_mean"), (3, "seed_ari_mean")):
+                        values = [snapshot[method][measure] for snapshot in grouping["snapshots"]]
+                        matches.append(cells.get(f"Grouping scores r{row} c{column}") ==
+                                       f"{min(values):.4f}–{max(values):.4f}")
+                    checks["score_slide_matches:" + method] = all(matches)
+                rebuild = grouping["rebuild"]
+                checks["score_slide_rebuild_target_not_lowered"] = (
+                    cells.get("Rebuild score") ==
+                    f'{rebuild["kmeans_ari_mean"]:.4f} < {rebuild["required_minimum_ari"]:.2f}'
+                    and rebuild["kmeans_ari_mean"] < rebuild["required_minimum_ari"]
+                    and cells.get("Rebuild status") == "Minimum target NOT MET"
+                )
     else:
         checks["final_pptx_package_valid"] = False
         checks["final_pptx_slide_and_note_count"] = False

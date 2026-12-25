@@ -669,77 +669,141 @@ comes from politics. The results are not independent or broad.
 **Build instruction:** Use the same axis labels as Slide 08 but keep the
 charts and study labels separate.
 
-### Slide 10 — Support, confidence, and lift
+### Slide 10 — Measure what matters to the reader
 
-**Takeaway:** These measures find items that appear together; tiny baskets do
-not prove useful suggestions.
-
-**On-slide copy:**
-
-- Support: how often items occur together.
-- Confidence: how often B appears when A appears.
-- Lift: how much more often than independent occurrence.
-- Both studies are illustrative; rule usefulness is untested.
-
-**Evidence:** EV-SIM-02, EV-HUMAN-02, EV-POC-06; metric references
-`SIM-RULES` and `OWNER-RULES`.
-
-**Visual:** A simple editable table showing one rule example per study with
-support, confidence, lift, and baskets containing both. Clearly separate the
-20-basket simulated study from the 5-basket owner review.
-
-**Speaker notes:** The owner review's highest-lift rule rests on one basket.
-The group IDs are internal numbers, not topic names. Neither rule set is a
-live personalized suggestion feature.
-
-**Build instruction:** Generate the table from the saved metric fields; do not
-combine or average the two studies.
-
-### Slide 11 — What the evidence says
-
-**Takeaway:** The system works in the tested flows, but recommendation quality
-has no proven winner.
+**Takeaway:** Judge useful news and its order first; check browsing groups separately.
 
 **On-slide copy:**
 
-- Six local API scenarios passed.
-- Focused ranker, server, front-end, and collector tests passed.
-- Ranking quality: two small, separate studies; no winner.
-- Full suite, sign-in, performance, and one-hour freshness were not tested.
+- Precision@5: How many of the first five would you read? Grade-2 stories / 5; grade 2 = want to read.
+- Pooled nDCG@5: Do useful stories appear first? Grades 0/1/2, compared with the best order in the judged pool.
+- Silhouette: Are article groups separated? Supports browsing; it does not prove the groups are useful.
+- Stability (ARI): Adjusted Rand Index checks whether groups stay consistent across runs and rebuilds.
+- Feedback benefit: Compare both scores with and without likes, using the same articles and dates.
+- Why @5? Our saved studies judged five results. Not a serving limit or a proven best cutoff.
+- Rules: Support, confidence and lift are not live-ranking measures. Recall: the full relevant set is unjudged.
+- Other tasks: Classifier scores and reconstruction loss do not measure reader relevance. WCSS only checks compactness.
 
-**Evidence:** EV-HEALTH-01, EV-DEMO-03, EV-TEST-01, EV-EVAL-01,
-EV-CHOICE-01.
+**Evidence:** EV-SIM-01, EV-HUMAN-01, EV-POC-03, EV-EVAL-01, EV-FLOW-01.
 
-**Visual:** Evidence ladder with three rows: "Observed working", "Small
-relevance studies", "Still untested".
+**Visual:** Four editable cards. Put Precision@5 and pooled nDCG@5 under
+"Reader quality", and silhouette and stability under "Supporting group checks".
+Below them, explain the feedback comparison, the five-result cutoff, and why
+other scores are not headline measures here.
 
-**Speaker notes:** Passing tests and a working demo show that the tested
-software paths operated. They do not show that the system is ready for
-production or that its recommendations are broadly useful.
+**Speaker notes:** Start with the reader's question: would I read these stories, and are the most useful ones near the top?
+Precision@5 counts grade-2 results among the first five, divided by five. Three grade-2 stories gives 0.60. It is not classification accuracy.
+In the owner review, 2 means want to read, 1 means maybe, and 0 means not for me. The simulated study uses its own interest-relevance rubric. Keep the studies and their graders separate.
+nDCG means normalised discounted cumulative gain. It rewards useful stories near the top, using gain 2^grade - 1 and a logarithmic position discount. Its ideal order comes from the full judged pool for that profile, not the whole article collection.
+Five is the saved evaluation cutoff, not a number learned by the model, not the page size, and not a proven optimum. No recorded experiment shows five is better than ten. Precision@10 and nDCG@10 need ten retrieved results per method, additional blind grades, and a new scoring run; do not rename the saved scores.
+The feedback comparison uses the same article set and date window, once with likes and once without. This checks the benefit of the supplied profile. It does not show improvement after every additional like or over repeated visits.
+MiniBatch K-Means groups support archive browsing and interest selection. They do not replace the liked-story similarity score or the newest-first Fresh path.
+Silhouette checks separation in the saved feature space. Adjusted Rand Index, or ARI, checks grouping agreement across seeded runs and rebuilt article sets. Neither is accuracy against human topic labels or proof that a browsing group is useful.
+The offline clustering comparison used eight groups, three saved article sets and ten random seeds. Full K-Means improved seed agreement, but rebuilt-group ARI was about 0.362 against a minimum of 0.80, so that requirement was not met. The rebuild also changes the neural representations; it does not isolate clustering alone.
+Support, confidence and lift describe the separate basket-rule experiments. The current live ranker does not use those rules, so strong rule scores cannot establish feed quality.
+Recall needs the complete relevant set, which was not judged. Classification accuracy and F1 score judge predicted labels; autoencoder reconstruction loss judges rebuilt features, not reader usefulness.
+WCSS means within-cluster sum of squares. It checks compactness, but does not replace separation or stability, and should not be read as a ranking score.
+These are not the only measures that could matter to news. Freshness, variety, repeated coverage and response time also matter, but this submission has no measured results for them. Do not invent values or treat software test counts as reader-quality evidence.
 
-**Build instruction:** Use plain labels and avoid a single overall score.
+**Build instruction:** Keep reader-quality measures visually stronger than the
+supporting group checks. Explain excluded measures without showing their old
+rule table. Keep detailed formulas and limits in the notes.
 
-### Slide 12 — Conclusion and next evidence
+### Slide 11 — Final summary
 
-**Takeaway:** The project is a working course prototype; broader reader
-evidence is the next step.
+**Takeaway:** A working news reader, a clear feedback loop, and evidence with known limits.
 
 **On-slide copy:**
 
-- A content-based recommender serves both chosen-interest and no-history paths.
-- The earlier classifier is separate from the current ranking logic.
-- TF-IDF remains a baseline, not a measured winner.
-- Next: independent reader grades, wider evaluation, and measured freshness.
+- Working reader: No likes starts with newest verified news; chosen stories enable content-based recommendations.
+- Feedback loop: Likes → average content profile → re-rank the next feed by similarity.
+- Fixed features: Likes change the reader profile, not the trained model weights; dislikes apply a separate penalty.
+- Reader evidence: Likes-based lists scored higher on average in both small studies. No overall model winner.
+- Group evidence: Full K-Means was steadier across starts; rebuilt groups missed the stability target.
 
-**Evidence:** EV-FLOW-01, EV-COLD-01, EV-CHOICE-01, EV-EVAL-01.
+**Evidence:** EV-DEMO-01, EV-DEMO-02, EV-FLOW-01, EV-SIM-01, EV-HUMAN-01, EV-POC-03.
 
-**Visual:** None.
+**Visual:** Five editable rows. Make the feedback row a clear left-to-right
+sequence. Do not repeat the model-comparison charts from slides 8 and 9.
 
-**Speaker notes:** End with what is proven and what is not. Independent
-reader feedback is needed before claiming one method is better.
+**Speaker notes:** Slides 6 and 7 already cover cold start, so do not repeat their full walkthrough here. With no likes, Fresh and Yesterday use recency; archive exploration uses representative stories from the article groups.
+Choosing interests adds selected article IDs to the liked list. The browser sends likes, dislikes and viewed IDs in the next recommendation request. In the tested path, this profile is browser-local and specific to the snapshot, not an account-based learned history.
+The ranker averages the liked articles' feature vectors, normalises the profile, and ranks by cosine similarity, which compares vector directions. Dislikes subtract 0.2 times similarity to their separate average profile. Previously seen and selected story groups are excluded.
+An ordinary like marks the current feed for an update. The reader chooses Update for your new choices; the interest picker opens a new selection after submission. Do not claim that every like instantly reshuffles the page.
+This changes the reader profile used against saved article features. It does not retrain the autoencoder or learn from other readers. A changed list is not proof of an improved list; relevance grades and the ranking measures are needed.
+Keep the simulated-reader study separate from the owner review. Both favoured supplied likes over the no-likes list on average, but the samples are small, and method order changed across studies and interests.
+The clustering result is from the separate saved offline comparison, not a newly run live-reader test. Better agreement across seeds did not solve instability after a rebuild.
+The earlier supervised classifier remains separate from the current ranking logic. Local software checks show tested paths operated, not production readiness or broad reader usefulness.
 
-**Build instruction:** Keep the final slide concise and leave the conclusion
-editable.
+**Build instruction:** Summarise what was built, how feedback enters ranking,
+and what the saved studies show. Keep all model-win claims qualified.
+
+### Slide 12 — Future improvements
+
+**Takeaway:** Next steps target gaps in the evidence and the reader experience.
+
+**On-slide copy:**
+
+- Independent readers: Collect blind relevance grades from more people; keep human and simulated results separate.
+- Feedback over time: Check useful unseen stories after more likes, using Precision@5 and nDCG@5 across visits.
+- Wider ranking checks: Repeat across dates and interests; add @10 only after retrieving and grading ten results.
+- Steadier groups: Improve rebuild consistency and have readers judge whether the browsing groups make sense.
+- New articles: Automate article-set updates and measure collection-to-recommendation time; freshness is not yet measured.
+
+**Evidence:** EV-EVAL-01, EV-SIM-01, EV-HUMAN-01, EV-POC-03, EV-COLD-01.
+
+**Visual:** Five editable next-step rows, with no fabricated progress bars or
+future performance numbers.
+
+**Speaker notes:** These are proposed next steps, not completed features, approved dates, new pass marks or promised gains.
+Recruit readers who did not build the system. Keep their model-blind grades separate from simulated grades and do not tune on sealed acceptance cases.
+To test feedback over time, grade new unseen recommendations across repeated visits. Do not count the newly liked input stories as successful recommendations, and do not treat a larger like count as proof of better quality.
+Repeat comparisons across saved article sets, dates and interests. Keep the same candidates and date window across methods within each comparison.
+Ten is an additional review depth, not a replacement name for the saved five-result scores. Retrieve and judge the additional stories before reporting @10.
+Group work should address the failed rebuild-stability check and add reader judgements of whether groups are meaningful. A higher silhouette or ARI alone would not prove useful topics.
+Automatic article updates and measured freshness remain open. Track elapsed time from collection until a new story can be recommended; do not claim the existing one-hour target was met.
+Variety, repeated coverage and response time can become further checks when their reader goals and measurement setup are agreed. Do not add a new algorithm just to add a syllabus name.
+
+**Build instruction:** Keep the next steps concrete, concise and editable.
+Do not rebuild the report or overwrite the owner's slides 1–9 for this update.
+
+### Slide 13 — Our measured scores
+
+**Takeaway:** Saved ranking scores and separate group checks, using slide 10's measures.
+
+**On-slide copy:**
+
+- Owner review (1 reader, 5 interests)
+- Simulated-reader study (20 readers)
+- Separate offline grouping trial
+- Mean-score ranges across three saved sets; eight groups and ten seeds.
+- With likes vs no likes: compare rows within each study; do not combine the two studies.
+- No overall winner. Improvement across repeated visits is not measured.
+
+**Evidence:** EV-HUMAN-01, EV-SIM-01, EV-POC-03; saved scores, not a new experiment.
+
+**Visual:** Two separate editable ranking tables, each with TF-IDF, SVD, neural
+and no-likes rows. Columns are Precision@5 and pooled nDCG@5. Below them, show
+the silhouette and seed-stability ARI ranges for MiniBatch K-Means and the full
+K-Means trial. Beside that table, show full K-Means rebuild ARI against its
+unchanged minimum and mark it NOT MET.
+
+**Speaker notes:** This slide reports the saved measurements for slide 10, not new experiments or one combined model score.
+The owner review is one reader's average across five interests. Its model rows use the chosen likes; no likes is the shared recency-based comparison. No confidence intervals were computed for this review.
+The simulated-reader study has its own graders and sample, disclosed on slide 8. The means here stay separate from the owner review; saved 95% bootstrap intervals remain in the report and numeric record.
+Both ranking tables use the same five-result cutoff and pooled nDCG definition as slides 8 to 10. Compare with-likes and no-likes rows within a study, not between different graders.
+Neural means the denoising-autoencoder representation. SVD means Singular Value Decomposition; TF-IDF means Term Frequency-Inverse Document Frequency. These are three content representations used by the same ranker.
+The grouping comparison uses three older saved article sets, not the current snapshot used by the reader studies. MiniBatch K-Means is the current grouping method; full K-Means was a separate offline candidate, not an adopted upgrade.
+Each grouping range is the minimum and maximum of the saved per-set means across the three article sets. It is not a confidence interval, an average across pooled articles, or a recommendation-quality score.
+Silhouette checks feature-space separation. Seed ARI means Adjusted Rand Index agreement across random starts. Rebuild ARI checks the shared articles across two separately trained snapshots, so it also includes representation changes.
+Full K-Means rebuild ARI was about 0.3622 against the required minimum of 0.80. That check was not met; do not label it a pass or turn ARI into a percentage of correctly classified articles.
+Supplied likes scored higher on average in both small studies. That does not prove a general winner or improvement after each additional like, and it does not close V1 human acceptance.
+
+**Build instruction:** Read every number directly from
+`evidence/metrics.json`: the two study summaries and `offline_poc3_clustering`.
+Show ranking means to four decimal places, grouping ranges to four decimals,
+and the unchanged rebuild minimum to two decimals. Append this slide and its
+notes without rewriting slides 1–12, their notes or the report.
 
 ## Part C — Shared build rules
 
@@ -753,7 +817,9 @@ editable.
 | `DEMO-FOR-YOU` | `evidence/screenshots/for-you-three-interests.png` | Crop or blur the publisher photo in a derivative; preserve the evidence original. |
 | `SIM-RANKING` | `metrics.json`, simulated study summary | Separate P@5 and NDCG@5 charts with 95% intervals. |
 | `OWNER-RANKING` | `metrics.json`, owner-review summary | Separate P@5 and NDCG@5 charts, without intervals. |
-| `RULE-EXAMPLES` | `metrics.json`, each study's association-rule results | Editable table; keep studies and basket counts separate. |
+| `RULE-EXAMPLES` | `metrics.json`, each study's association-rule results | Report experiment only; not a headline measure of current live ranking. |
+| `GROUP-CHECKS` | `metrics.json`, `offline_poc3_clustering` | Supporting grouping evidence; never a reader-relevance score. |
+| `SCORE-SUMMARY` | Both study summaries and `offline_poc3_clustering` | Slide 13's editable score tables; keep studies and grouping evidence separate. |
 
 ### Metric reference map
 
@@ -787,6 +853,13 @@ general recommendation quality remains unavailable in the Phase 1 record.
 - Keep the classifier labels out of the recommender data-flow arrow.
 - Keep rule studies illustrative; do not say that the app currently generates
   personalised association-rule suggestions.
+- The 11 December presentation update changes slides 10–12 and their notes
+  only. Keep the owner's slides 1–9 unchanged, including hidden slide 3.
+  Run `ml/.venv/bin/python -B submission/build/build_submission.py --presentation-tail`
+  to make this update without rebuilding the report or the rest of the deck.
+- The later 11 December score-slide request appends slide 13 and its notes.
+  Run `ml/.venv/bin/python -B submission/build/build_submission.py --score-slide`.
+  Preserve slides 1–12 and hidden slide 3; do not rebuild the report.
 - Do not claim a best model, Recall@5, a full-catalogue relevance score,
   production readiness, Google sign-in, or one-hour freshness.
 - Preserve the original screenshots as evidence. Crop or blur the publisher
