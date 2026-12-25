@@ -82,6 +82,10 @@ services:
     pull_policy: always
     restart: unless-stopped
     mem_limit: 512m
+    # Coolify's proxy routes a domain saved without a port (e.g. a custom
+    # domain) to this port; without it the proxy tries port 80 and returns 502.
+    expose:
+      - "8080"
     environment:
       # Asks Coolify for a domain and routes it to port 8080.
       - SERVICE_FQDN_API_8080
@@ -181,6 +185,10 @@ services:
     pull_policy: always
     restart: unless-stopped
     mem_limit: 256m
+    # Coolify's proxy routes a domain saved without a port (e.g. a custom
+    # domain) to this port; without it the proxy tries port 80 and returns 502.
+    expose:
+      - "8090"
     environment:
       # Asks Coolify for a domain and routes it to port 8090.
       - SERVICE_FQDN_WEB_8090
